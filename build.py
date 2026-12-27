@@ -1,0 +1,128 @@
+"""Build the static site into site/. Run: python build.py"""
+import json
+import shutil
+from html import escape
+from pathlib import Path
+
+from algorithms import REGISTRY, run_json
+from algorithms.core import plain_source
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "site"
+# The site name, with a serif on the I so that it cannot be read as an l.
+NAME = '<span class="name">A<span class="serif-i">I</span>gorithms</span>'
+LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
+# topic id: (title, {page id: (name, running time, one-line description, example seed, level, extra search words)})
+TOPICS = {
+    "sorting": ("Searching and sorting", {
+        "binary-search": ("Binary Search", "O(log n)", "Find a value in a sorted array by crossing out half of it at each step.", 13, 1, "array divide and conquer"),
+        "merge-sort": ("Merge Sort", "O(n log n)", "Sort by splitting in half and merging parts that are already sorted.", 22, 1, "sorting stable divide and conquer recursion"),
+        "quick-sort": ("Quick Sort", "O(n log n) on average", "Sort by putting one item in its final place, then doing the same on each side.", 21, 2, "sorting pivot partition divide and conquer recursion"),
+    }),
+    "structures": ("Data structures", {
+        "binary-heap": ("Binary Heap", "O(log n)", "Keep the smallest item on top, ready to be taken at any time.", 5, 2, "priority queue heap sort tree min"),
+        "binary-search-tree": ("Binary Search Tree", "O(height)", "Store keys in a tree that tells you to go left or right.", 29, 1, "BST insert search"),
+        "avl-tree": ("AVL Tree", "O(log n)", "A search tree that turns its branches to stay low.", 30, 3, "balanced BST rotation self-balancing"),
+        "hash-table": ("Hash Table", "O(1) on average", "Compute where a key belongs instead of searching for it.", 21, 1, "hash map dictionary set chaining buckets"),
+        "union-find": ("Union-Find", "O(log n)", "Join groups and check whether two items are in the same one.", 6, 2, "disjoint sets DSU path compression"),
+    }),
+    "graphs": ("Graphs", {
+        "bfs": ("BFS", "O(V + E)", "Spread through a network ring by ring to find the paths with the fewest edges.", 35, 1, "breadth-first search queue shortest path"),
+        "topological-sort": ("Topological Sort", "O(V + E)", "Put tasks in order when some of them must come before others.", 10, 2, "DFS depth-first search DAG dependencies cycle"),
+        "dijkstra": ("Dijkstra", "O((V + E) log V)", "Find the shortest route when every road has its own length.", 11, 2, "shortest path weighted greedy"),
+        "a-star": ("A* Search", "O(V log V) on a grid", "Find the shortest route faster by aiming at the goal.", 12, 3, "A star pathfinding heuristic grid maze games shortest path"),
+        "bellman-ford": ("Bellman-Ford", "O(V · E)", "Find shortest routes even when some weights are negative.", 9, 3, "shortest path negative cycle"),
+        "kruskal": ("Kruskal", "O(E log V)", "Connect everything as cheaply as possible, taking the cheapest edges first.", 28, 2, "minimum spanning tree MST greedy"),
+    }),
+    "dynamic": ("Dynamic programming", {
+        "knapsack": ("0/1 Knapsack", "O(nW)", "Fill a limited bag with the most valuable items.", 35, 2, "DP table optimization"),
+        "lcs": ("LCS", "O(mn)", "Find the longest sequence of letters that two words share, in order.", 13, 2, "longest common subsequence DP strings diff"),
+    }),
+    "more": ("Strings and more", {
+        "kmp": ("KMP", "O(n + m)", "Find a word in a text without ever going back.", 20, 3, "Knuth-Morris-Pratt string matching pattern search"),
+        "huffman": ("Huffman Coding", "O(n log n)", "Compress a message by giving common symbols short codes.", 20, 2, "greedy compression prefix code tree ZIP"),
+        "euclid": ("Euclid's Algorithm", "O(log b)", "Find the greatest common divisor by tiling a rectangle with squares.", 1, 1, "GCD number theory greatest common divisor math"),
+        "n-queens": ("N-Queens", "O(n² · n!)", "Place queens on a chessboard by trying, failing and going back.", 1, 2, "backtracking chess recursion puzzle"),
+    }),
+}
+PAGES = {page: info for _, items in TOPICS.values() for page, info in items.items()}
+TOPIC_OF = {page: topic for topic, (_, items) in TOPICS.items() for page in items}
+assert list(PAGES) == list(REGISTRY)
+
+
+def control(page, p):
+    ident = f"{page}-{p['id']}"
+    if p["type"] == "range":
+        return (f'<label for="{ident}"><span>{p["label"]} ({p["min"]}–{p["max"]}) <output>{p["default"]}</output></span>'
+                f'<input type="range" id="{ident}" data-param="{p["id"]}" min="{p["min"]}" max="{p["max"]}" value="{p["default"]}"></label>')
+    return (f'<label for="{ident}"><span>{p["label"]}</span><input type="text" id="{ident}" data-param="{p["id"]}" '
+            f'maxlength="80" autocomplete="off" placeholder="{escape(p["placeholder"])}"></label>')
+
+
+def algorithm_page(page, first):
+    title, cost, tagline, _, level, _ = PAGES[page]
+    module, topic, order = REGISTRY[page], TOPIC_OF[page], list(PAGES)
+    controls = "".join(control(page, p) for p in module.PARAMS)
+    if getattr(module, "RANDOM", True):
+        controls += '<button class="new" type="button">New input</button>'
+    code = "".join(f"<span>{escape(line) or ' '}</span>" for line in plain_source(module.SOURCE).split("\n"))
+    here = order.index(page)
+    before, after = order[here - 1] if here else None, order[here + 1] if here + 1 < len(order) else None
+    links = (f'<a href="#{before}"><span>Previous</span><b>{PAGES[before][0]}</b></a>' if before else "<span></span>") + \
+            (f'<a class="after" href="#{after}"><span>Next</span><b>{PAGES[after][0]}</b></a>' if after else "")
+    return f'''<main class="algo" id="p-{page}" hidden>
+<div class="wrap top"><h1>{title}</h1><p>{tagline}</p>
+<p class="facts"><a href="#{topic}">{TOPICS[topic][0]}</a><span>{LEVELS[level]}</span><span>{cost}</span></p></div>
+<div class="lab"><div class="wrap">
+<div class="controls">{controls}</div>
+<p class="note" role="status"></p>
+<div class="board"><div class="stage"><div class="pic">{first["svg"]}</div><p class="say">{escape(first["text"])}</p>
+<input type="range" class="time" id="{page}-time" min="0" max="1" value="0" aria-label="Position in the visualization">
+<div class="bar"><button class="play main" type="button">Play</button><button class="prev" type="button">Back</button><button class="next" type="button">Next</button><span class="count"></span></div>
+<label class="speed" for="{page}-speed">Speed: slow <input type="range" class="pace" id="{page}-speed" min="1" max="10" value="4"> fast</label></div>
+<div class="code"><h2>The Python code</h2><pre>{code}</pre><div class="state"></div></div></div>
+</div></div>
+<article class="wrap read">{(ROOT / "content" / f"{page}.html").read_text("utf-8")}</article>
+<nav class="wrap around" aria-label="More algorithms">{links}</nav>
+</main>'''
+
+
+def main():
+    (OUT / "data").mkdir(parents=True, exist_ok=True)
+
+    def write(name, data):
+        (OUT / name).write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), "utf-8")
+    steps = {}
+    for page, info in PAGES.items():
+        seed = info[3]
+        steps[page] = json.loads(run_json(page, "{}", seed))["steps"]
+        write(f"data/{page}.json", {"seed": seed, "steps": steps[page]})
+    shutil.copytree(ROOT / "runtime", OUT / "runtime", dirs_exist_ok=True)
+    write("data/engine.json", {"code": {f.name: f.read_text("utf-8") for f in sorted((ROOT / "algorithms").glob("*.py"))},
+                               "sizes": {f.name: f.stat().st_size for f in (ROOT / "runtime").glob("python-*.json")}})
+    for name in ("style.css", "app.js"):
+        write(name, (ROOT / "web" / name).read_text("utf-8"))
+    at = 12
+    demo = steps["dijkstra"][at]
+    fill = {
+        "NAME": NAME,
+        "COUNT": str(len(PAGES)),
+        "NAV": "".join(f'<a href="#{t}">{title}</a>' for t, (title, _) in TOPICS.items()),
+        "CHIPS": '<button type="button" data-topic="" aria-pressed="true">All</button>' + "".join(
+            f'<button type="button" data-topic="{t}" aria-pressed="false">{title}</button>' for t, (title, _) in TOPICS.items()),
+        "LIST": "".join(f'<section data-topic="{t}"><h2>{title}</h2>' + "".join(
+            f'<a href="#{p}" data-level="{v[4]}" data-words="{escape(" ".join((v[0], v[2], v[5], title)).lower())}">'
+            f'<b>{v[0]}</b><span>{v[2]}</span><span class="o">{v[1]}</span><span class="l">{LEVELS[v[4]]}</span></a>'
+            for p, v in items.items()) + "</section>" for t, (title, items) in TOPICS.items()),
+        "PAGES": "\n".join(algorithm_page(p, steps[p][0]) for p in PAGES),
+        "DEMO_AT": str(at), "DEMO_SVG": demo["svg"], "DEMO_TEXT": escape(demo["text"]),
+    }
+    html = (ROOT / "web" / "template.html").read_text("utf-8")
+    for key, value in fill.items():
+        html = html.replace("{{" + key + "}}", value)
+    write("index.html", html)
+    print("built", OUT)
+
+
+if __name__ == "__main__":
+    main()

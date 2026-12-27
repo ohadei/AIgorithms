@@ -1,0 +1,22 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p><a href="#dijkstra">Dijkstra</a> searches in all directions, even away from the goal. A* (say "A star") also asks: how far is it from here to the goal, at the very least? It looks first where the steps so far plus this estimate are smallest. Many games use it to move characters around.</p>
+<ol><li><b>For each cell, keep $g$:</b> the number of steps from the start.</li>
+<li><b>Add an estimate $h$:</b> the steps to the goal if there were no walls.</li>
+<li><b>Close the waiting cell with the smallest $g+h$,</b> and update its neighbors.</li>
+<li><b>Stop when the goal comes up.</b> The path to it is a shortest one.</li></ol>
+<p class="trap"><b>Common mistake:</b> an estimate that is too high. A* may then skip the best route and return a longer one.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Each step between neighboring open cells costs 1. Let $\delta(p)$ be the length of a shortest path from the start $s$ to $p$, and let $h(p)=|p_r-t_r|+|p_c-t_c|$ be the estimate for the goal $t$, where $r$ and $c$ stand for row and column.</p>
+<div class="claim"><b>Theorem.</b> If there is a path from $s$ to $t$, A* returns the length of a shortest one. Otherwise it returns nothing.</div>
+<div class="step"><h3>Lemma 1: the estimate is consistent</h3><div class="formal"><p>$h(t)=0$, and for neighboring cells $p,q$ we have $h(p)\le 1+h(q)$. A step changes either the row or the column by 1, so exactly one of the two absolute values changes, by exactly 1.</p></div>
+<p class="plain">One step cannot bring you more than one step closer.</p></div>
+<div class="step"><h3>Lemma 2: new edge costs</h3><div class="formal"><p>Give each step from $p$ to $q$ the cost $w'(p,q)=1+h(q)-h(p)$. By Lemma 1, $w'\ge 0$. For a path $s=p_0,p_1,\dots,p_k=p$, the middle terms cancel:
+$$\sum_{i=1}^{k}w'(p_{i-1},p_i)=k+h(p)-h(s).$$</p>
+<p>So all paths from $s$ to $p$ change by the same amount, $h(p)-h(s)$. The shortest paths stay the same, and the new shortest distance is $\delta'(p)=\delta(p)+h(p)-h(s)$.</p></div>
+<p class="plain">We charge extra for steps away from the goal and less for steps toward it. For any fixed cell, every route to it changes by the same amount, so the best route stays the best.</p></div>
+<div class="step"><h3>The theorem: A* is Dijkstra in disguise</h3><div class="formal"><p>Run Dijkstra with the costs $w'$. When it has found a path of $g$ steps to $p$, its distance for $p$ is $dist'[p]=g+h(p)-h(s)$. The heap in A* uses $g+h(p)$, which is the same number plus the constant $h(s)$. So both choose cells in the same order, up to ties, and both update a neighbor in exactly the same cases.</p>
+<p>Since $w'\ge 0$, the <a href="#dijkstra">proof for Dijkstra</a> applies, and it does not depend on how ties are broken. When $t$ comes out of the heap, $dist'[t]=\delta'(t)$, so $g(t)=\delta(t)$. If there is no path to $t$, it never enters the heap. The grid is finite, so the heap runs empty and nothing is returned. $\blacksquare$</p></div>
+<p class="plain">A* does the same thing as Dijkstra, on a map that is tilted toward the goal. So it is just as correct.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>As with Dijkstra, the worst case is $O((V+E)\log V)$. On a grid $E\le 2V$, so this is $O(V\log V)$. A closed cell $p$ has $g(p)=\delta(p)$, and it came out of the heap before $t$, so $\delta(p)+h(p)\le\delta(t)$. Cells whose total estimate is larger than the length of the shortest path are never closed.</p></div>
+<p class="plain">The better the estimate, the fewer cells it needs to look at. With the estimate $h=0$ you get plain Dijkstra.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://courses.cs.washington.edu/courses/cse332/20wi/lectures/15/reading">University of Washington CSE 332, Shortest paths and A* search</a></li><li><a href="https://www.cs.cornell.edu/courses/cs4700/2017fa/lectures/pdf/CS4700-04-Search_informed_v2.pdf">Cornell CS 4700, Informed search</a></li></ul></section>

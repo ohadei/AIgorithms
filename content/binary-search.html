@@ -1,0 +1,22 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Think of looking up a word in a paper dictionary. You open it in the middle. If your word comes later in the alphabet, you can ignore the whole first half. Do the same with what is left until you find the word.</p>
+<ol><li><b>Mark a range.</b> At first it is the whole array, from <code>lo</code> to <code>hi</code>.</li>
+<li><b>Check the middle.</b> If it is the value you want, you are done.</li>
+<li><b>Cross out half.</b> If the middle is too small, continue on the right. If it is too large, continue on the left.</li>
+<li><b>Stop when the range is empty.</b> Then the value is simply not there.</li></ol>
+<p class="trap"><b>Common mistake:</b> writing <code>lo = mid</code> instead of <code>lo = mid + 1</code>. With two cells left, the range may stop shrinking and the loop never ends.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<div class="claim"><b>Theorem.</b> Let $a$ be an array of length $n$ in non-decreasing order, and let $x$ be a value. The algorithm always stops. If it returns $m\ge 0$, then $a[m]=x$. If it returns $-1$, then $x$ does not occur in $a$.</div>
+<div class="step"><h3>The invariant</h3><div class="formal"><p>At the start of every iteration:</p><p>$$I:\quad \forall i\;\bigl(a[i]=x \;\Rightarrow\; lo \le i \le hi\bigr)$$</p></div>
+<p class="plain">If the value is in the array, it is inside the range we have not crossed out. We never throw it away by accident.</p></div>
+<div class="step"><h3>Initialization</h3><div class="formal"><p>Before the first iteration, $lo=0$ and $hi=n-1$. Every valid index satisfies $0\le i\le n-1$, so $I$ holds.</p></div>
+<p class="plain">At first the range is everything, so nothing can be missed.</p></div>
+<div class="step"><h3>Maintenance</h3><div class="formal"><p>Assume $I$ holds and $lo\le hi$. Then $lo\le mid\le hi$. If $a[mid]=x$, the algorithm returns a correct answer. Otherwise:</p>
+<p>If $a[mid]&lt;x$, then for every $i\le mid$ we have $a[i]\le a[mid]&lt;x$, because the array is sorted. So every $i$ with $a[i]=x$ satisfies $i\ge mid+1$, and $I$ still holds after $lo\leftarrow mid+1$.</p>
+<p>If $a[mid]&gt;x$, then for every $i\ge mid$ we have $a[i]\ge a[mid]&gt;x$. So every such $i$ satisfies $i\le mid-1$, and $I$ still holds after $hi\leftarrow mid-1$.</p></div>
+<p class="plain">We only cross out a half that cannot contain the value. Sorting makes this safe: if the middle is too small, so is everything before it.</p></div>
+<div class="step"><h3>Termination</h3><div class="formal"><p>Let $L=hi-lo+1$. In every iteration that does not return, $lo$ grows or $hi$ shrinks, so $L$ drops by at least 1. $L$ is an integer, so after finitely many iterations $L\le 0$ and the loop ends. Now $lo&gt;hi$, so no $i$ satisfies $lo\le i\le hi$. By $I$, no $i$ has $a[i]=x$, and the answer $-1$ is correct. $\blacksquare$</p></div>
+<p class="plain">The range keeps shrinking, so in the end it is empty. If we got there without finding the value, it was never in the array.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>After one iteration the new length is at most $\lfloor L/2\rfloor$. So for $n\ge 1$ there are at most $\lfloor\log_2 n\rfloor+1$ iterations, and the running time is $O(\log n)$. Extra memory is $O(1)$.</p></div>
+<p class="plain">For a million sorted items, 20 checks are enough.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cs.cornell.edu/courses/cs2112/2012fa/lectures/lec20.html">Cornell CS 2112, Loop invariants and searching</a></li></ul></section>

@@ -1,0 +1,27 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Drop a stone into water: the wave reaches everything near before it reaches anything far. BFS (breadth-first search) spreads through a network in the same way. First all the neighbors, then the neighbors' neighbors, and so on.</p>
+<ol><li><b>Start at one vertex</b> with distance 0, and put it in a queue.</li>
+<li><b>Take the first vertex in the queue</b> and look at its neighbors.</li>
+<li><b>Each new neighbor</b> gets a distance larger by 1 and joins the back of the queue. A neighbor found earlier stays as it is.</li>
+<li><b>When the queue is empty,</b> you are done.</li></ol>
+<p class="trap"><b>Common mistake:</b> marking a vertex as found only when it leaves the queue. The same vertex may then enter the queue several times.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $\delta(v)$ be the smallest number of edges on a path from $s$ to $v$, or $\infty$ if there is no path. For a vertex that has not been found, let $dist[v]=\infty$.</p>
+<div class="claim"><b>Theorem.</b> In a finite graph, when BFS ends, $dist[v]=\delta(v)$ for every vertex $v$.</div>
+<div class="step"><h3>Lemma 1: distances are never too small</h3><div class="formal"><p>At all times $dist[v]\ge\delta(v)$. By induction on the number of assignments: at first $dist[s]=0=\delta(s)$. When we set $dist[v]=dist[u]+1$ there is an edge $(u,v)$, so by the induction hypothesis
+$$dist[v]=dist[u]+1\ge\delta(u)+1\ge\delta(v).$$</p></div>
+<p class="plain">Every number we write down comes from a real path, and no real path is shorter than the shortest one.</p></div>
+<div class="step"><h3>Lemma 2: the queue is in order</h3><div class="formal"><p>If the queue is $\langle v_1,\dots,v_r\rangle$, then
+$$dist[v_1]\le dist[v_2]\le\dots\le dist[v_r]\le dist[v_1]+1.$$</p>
+<p>By induction on the queue operations. At first the queue holds only $s$. Removing $v_1$ keeps the order, and $dist[v_r]\le dist[v_1]+1\le dist[v_2]+1$. Now suppose $v$ is added while we handle $u$, so $dist[v]=dist[u]+1$. Just before $u$ was removed it was at the front, so everything in the queue then has $dist\le dist[u]+1$, and everything added since has exactly $dist[u]+1$. The new front has $dist\ge dist[u]$. So both inequalities still hold.</p>
+<p><b>Corollary:</b> if $w$ was removed before $u$, then $dist[w]\le dist[u]$.</p></div>
+<p class="plain">At any moment the queue holds at most two neighboring "rings" of the wave, and the nearer ring always comes first.</p></div>
+<div class="step"><h3>The theorem: by contradiction</h3><div class="formal"><p>Suppose some vertex has $dist[v]\ne\delta(v)$, and choose one with the smallest $\delta(v)$. By Lemma 1, $dist[v]&gt;\delta(v)$, so $\delta(v)$ is finite, and also $v\ne s$. Let $u$ be the vertex before $v$ on a shortest path. Then $\delta(v)=\delta(u)+1$, and by the choice of $v$, $dist[u]=\delta(u)$. So
+$$dist[v]&gt;\delta(u)+1=dist[u]+1.\qquad(\ast)$$</p>
+<p>Since $dist[u]$ is finite, $u$ entered the queue and was later removed. When the edge $(u,v)$ is checked, there are two cases:</p>
+<p><b>$v$ has not been found.</b> Then we set $dist[v]=dist[u]+1$, which contradicts $(\ast)$.</p>
+<p><b>$v$ was found earlier</b> through some $w$ that is $u$ itself or was removed before $u$. By the corollary, $dist[v]=dist[w]+1\le dist[u]+1$, which again contradicts $(\ast)$. $\blacksquare$</p></div>
+<p class="plain">Suppose we made a mistake, and look at the one closest to the start. The vertex just before it is right, and handling that vertex would have made this one right too. So there is no mistake.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Each vertex enters the queue at most once, and each neighbor list is scanned at most once. So the running time is $O(V+E)$ and the extra memory is $O(V)$, assuming dictionary access takes $O(1)$ on average.</p></div>
+<p class="plain">We visit each vertex and each edge a fixed number of times.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://cs.mcgill.ca/~pnguyen/251F09/BFScorrect.pdf">McGill COMP 251, Correctness of BFS</a></li><li><a href="https://www.utsc.utoronto.ca/~atafliovich/cscb63/content/week07/tutorial06_post.pdf">University of Toronto CSCB63, BFS produces shortest paths</a></li></ul></section>

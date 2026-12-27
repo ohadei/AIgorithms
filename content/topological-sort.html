@@ -1,0 +1,25 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Some tasks must come before others: socks before shoes, Calculus 1 before Calculus 2. Topological sort puts all the tasks in one line so that every "must come before" rule is respected.</p>
+<ol><li><b>Pick any vertex</b> we have not visited and open it.</li>
+<li><b>Follow its arrows first.</b> Everything it points to must be finished before it.</li>
+<li><b>When nothing is left to follow,</b> put the vertex at the front of the result.</li>
+<li><b>Repeat</b> until every vertex is placed.</li></ol>
+<p class="trap"><b>When there is no answer:</b> if A must come before B and B before A, no order works. The code notices this when an arrow leads to a vertex that is still open.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $G=(V,E)$ be a finite directed graph. The code appends each vertex to $order$ when it is done, and returns $order$ reversed.</p>
+<div class="claim"><b>Theorem.</b> If $G$ has no directed cycle, the algorithm returns an order in which $u$ comes before $v$ for every edge $(u,v)$. If $G$ has a cycle, the algorithm reports it.</div>
+<div class="step"><h3>Lemma 1: an open target means a cycle</h3><div class="formal"><p>At any moment, the open vertices are exactly those whose <code>visit</code> call has not returned. Each of these calls was made by the one before it along an edge, so the open vertices form a path $r\to\dots\to u$ that ends at the current vertex $u$.</p>
+<p>If the edge $(u,v)$ is checked while $v$ is open, then $v$ is on this path. So there is a path from $v$ to $u$, and together with $(u,v)$ it forms a cycle. Therefore, if $G$ has no cycle, the error is never raised.</p></div>
+<p class="plain">Open vertices are the trail we walked to get here. An arrow back to that trail closes a loop.</p></div>
+<div class="step"><h3>Lemma 2: targets finish first</h3><div class="formal"><p>If no error is raised, then for every edge $(u,v)$, $v$ is appended to $order$ before $u$. Look at the moment $(u,v)$ is checked, inside <code>visit(u)</code>:</p>
+<p><b>$v$ is new:</b> <code>visit(v)</code> is called, and it appends $v$ before it returns. Only later is $u$ appended.</p>
+<p><b>$v$ is done:</b> $v$ was already appended, and $u$ was not.</p>
+<p><b>$v$ is open:</b> impossible, since the error would have been raised.</p></div>
+<p class="plain">A vertex only finishes after everything it points to has finished.</p></div>
+<div class="step"><h3>The theorem</h3><div class="formal"><p>A vertex is visited only when it is new, and it is never new again, so it is visited at most once. The outer loop makes sure it is visited at least once. So the algorithm stops, and if there is no error, $order$ holds each vertex exactly once.</p>
+<p><b>No cycle:</b> by Lemma 1 there is no error. By Lemma 2, $v$ comes before $u$ in $order$ for every edge $(u,v)$, so in the reversed list $u$ comes before $v$.</p>
+<p><b>A cycle $v_1\to v_2\to\dots\to v_k\to v_1$:</b> suppose there were no error. By Lemma 2, $v_2$ is appended before $v_1$, $v_3$ before $v_2$, and so on, and finally $v_1$ before $v_k$. Then $v_1$ is appended before itself, a contradiction. So the error is raised. $\blacksquare$</p></div>
+<p class="plain">Finishing order has every arrow pointing backward. Reverse it, and every arrow points forward.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Each vertex is visited once and each edge is checked once, so the running time is $O(V+E)$. Extra memory, including the recursion, is $O(V)$.</p></div>
+<p class="plain">One walk over the whole graph is enough. Very deep graphs can hit Python's recursion limit.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cs.mcgill.ca/~jeromew/COMP251material/COMP251_Lecture9_W2017.pdf">McGill COMP 251, Topological sort</a></li><li><a href="https://courses.csail.mit.edu/6.006/fall09/lecture_notes/lecture13.pdf">MIT 6.006, Searching III: Topological sort</a></li></ul></section>

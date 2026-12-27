@@ -1,0 +1,26 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>An emergency room does not treat people in the order they arrive. The most urgent case goes first. A heap does the same with numbers: you can add an item at any time, and the smallest one is always on top, ready to be taken.</p>
+<ol><li><b>Picture a tree</b> in which every parent is at most as large as its children. It is stored in a plain list: the children of cell $i$ are in cells $2i+1$ and $2i+2$.</li>
+<li><b>To add an item,</b> put it at the end and let it climb while it is smaller than its parent.</li>
+<li><b>To take the smallest,</b> remove the top, move the last item there, and let it sink. Each time, it trades places with its smaller child.</li></ol>
+<p class="trap"><b>Common mistake:</b> trading with the larger child while sinking. The larger child would then sit above the smaller one, which breaks the rule. Also, a heap is not a sorted list: only the top is guaranteed.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Write $h$ for the list and $\mathrm{par}(i)=\lfloor (i-1)/2\rfloor$ for the parent of cell $i\ge 1$. The <b>heap property</b> says that $h[\mathrm{par}(i)]\le h[i]$ for every $i\ge 1$.</p>
+<div class="claim"><b>Theorem.</b> Starting from a heap, <code>push</code> and <code>pop</code> leave a heap with the right items, and <code>pop</code> returns the smallest item.</div>
+<div class="step"><h3>The smallest item is on top</h3><div class="formal"><p>From any cell $i$, going to the parent again and again reaches cell 0. By the heap property the values never grow along the way, so $h[0]\le h[i]$.</p></div>
+<p class="plain">Every step up leads to something equal or smaller, and every way up ends at the top.</p></div>
+<div class="step"><h3>Pushing: the invariant</h3><div class="formal"><p>Whenever the loop condition in <code>push</code> is checked:</p>
+<p>(a) The heap property holds everywhere, except perhaps between $i$ and its parent.<br>(b) If $i\ge 1$, then $h[\mathrm{par}(i)]\le h[c]$ for every child $c$ of $i$.</p>
+<p><b>Initialization:</b> only the new last cell $i$ can break the rule, and it has no children.</p></div>
+<p class="plain">Only one place in the tree can be wrong: between the climbing item and its parent.</p></div>
+<div class="step"><h3>Pushing: maintenance and end</h3><div class="formal"><p>Suppose $h[i]&lt;h[p]$, where $p=\mathrm{par}(i)$. Let $x=h[i]$ and $y=h[p]$ before the swap. Afterwards $h[p]=x$ and $h[i]=y$.</p>
+<p>The children of $i$ are at least $y$ by (b). The other child of $p$ was at least $y&gt;x$ by (a). So the rule can only fail between $p$ and its parent, which is (a) for the new position $p$. For (b), let $z$ be the value above $p$. By (a) $z\le y$, and every other child of $p$ is at least $y\ge z$. The child $i$ now holds $y\ge z$.</p>
+<p>When the loop ends, $i=0$ or $h[\mathrm{par}(i)]\le h[i]$, so the exception in (a) is gone and $h$ is a heap. The loop ends because $i$ gets smaller each time. Swaps keep the same items.</p></div>
+<p class="plain">A swap fixes the wrong place and may create one a level higher. At the top there is nothing left to break.</p></div>
+<div class="step"><h3>Popping</h3><div class="formal"><p>The returned item is $h[0]$, the smallest. After the last item moves to the top, this holds at the start of every iteration:</p>
+<p>(a) The heap property holds everywhere, except perhaps between $i$ and its children.<br>(b) If $i\ge 1$, then $h[\mathrm{par}(i)]\le h[c]$ for every child $c$ of $i$.</p>
+<p>Let $c$ be the smaller child of $i$. If $i$ has no children or $h[i]\le h[c]$, the rule holds between $i$ and all its children, so $h$ is a heap. Otherwise let $x=h[i]&gt;h[c]=y$ and swap. Now $h[i]=y$, which is at most the other child, since $c$ was the smaller one, and at least the value above $i$ by (b). So the rule can only fail between $c$ and its children. Those were at least $y$ by (a), and $h[\mathrm{par}(c)]=h[i]=y$, which gives (b). The loop ends because $i$ grows and the list is finite. $\blacksquare$</p></div>
+<p class="plain">The sinking item trades places with its smaller child. That child is a good parent for everything around it, so the only possible problem moves one level down.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>A heap with $n$ items has $\lfloor\log_2 n\rfloor+1$ levels, and each loop moves one level at a time. So <code>push</code> and <code>pop</code> take $O(\log n)$. Reading the smallest item takes $O(1)$. Adding $n$ items and then removing them all sorts them in $O(n\log n)$. This is the idea behind Heap Sort.</p></div>
+<p class="plain">With a million items, an item moves at most 19 levels. This is why <a href="#dijkstra">Dijkstra</a> and <a href="#huffman">Huffman</a> use a heap.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://pages.cpsc.ucalgary.ca/~jacobs/Courses/cpsc331/W12/notes/lecture25-27.pdf">University of Calgary CPSC 331, Heaps and heap sort</a></li><li><a href="https://courses.cs.vt.edu/~cs4104/murali/spring2014/lectures/lecture03-priority-queue.pdf">Virginia Tech CS 4104, Priority queues and heaps</a></li></ul></section>

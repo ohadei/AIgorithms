@@ -1,0 +1,29 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>In Morse code, E is a single dot because it is so common. Huffman coding does the same with bits: common symbols get short codes and rare symbols get longer ones. ZIP files and JPEG images use it.</p>
+<ol><li><b>Count</b> how often each symbol appears. Each symbol starts as a small tree with this weight.</li>
+<li><b>Join the two lightest trees</b> under a new node. Its weight is the sum of the two.</li>
+<li><b>Repeat</b> until one tree is left.</li>
+<li><b>Read the codes:</b> on the way from the top to a symbol, left means 0 and right means 1.</li></ol>
+<p class="trap"><b>Why no spaces are needed:</b> no code is the beginning of another one, because symbols are only at the ends of branches. So the message can be read back in only one way.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>We have $n\ge 2$ symbols with weights $f(c)&gt;0$. A code in which no code word is the beginning of another corresponds to a binary tree whose leaves are the symbols, and the length of a code word is the depth $d_T(c)$ of its leaf. The number of bits is $B(T)=\sum_c f(c)\,d_T(c)$.</p>
+<div class="claim"><b>Theorem.</b> Huffman's algorithm builds a tree with the smallest possible $B(T)$.</div>
+<div class="step"><h3>Best trees are full</h3><div class="formal"><p>In an optimal tree, every inner node has two children. If a node had only one child, we could remove the node and move the child up. All leaves below it would get shorter codes, and $B$ would drop.</p></div>
+<p class="plain">A fork with only one branch is a wasted bit.</p></div>
+<div class="step"><h3>Lemma 1: the two rarest symbols</h3><div class="formal"><p>Let $x$ and $y$ be two symbols with the smallest weights. There is an optimal tree in which $x$ and $y$ are children of the same node.</p>
+<p>Take an optimal tree $T$ and a deepest leaf $a$. Its parent has another child $b$, and $b$ is a leaf too, since nothing is deeper than $a$. Name them so that $f(a)\le f(b)$, and name $x,y$ so that $f(x)\le f(y)$. Then $f(x)\le f(a)$ and $f(y)\le f(b)$. Trade the places of $x$ and $a$. The change in $B$ is
+$$\bigl(f(x)-f(a)\bigr)\bigl(d_T(a)-d_T(x)\bigr)\le 0,$$
+since the first factor is at most 0 and the second at least 0. Then trade $y$ and $b$ in the same way. (If one of $x,y$ is already $a$ or $b$, the trades needed are fewer.) The new tree is still optimal, and $x$ and $y$ share a parent.</p></div>
+<p class="plain">Moving the rarest symbols to the deepest places never costs bits, so we may as well put them there, side by side.</p></div>
+<div class="step"><h3>Lemma 2: joining two symbols</h3><div class="formal"><p>Let $T$ be a tree in which $x$ and $y$ share a parent. Let $T'$ be the tree in which this parent becomes a leaf $z$ with weight $f(z)=f(x)+f(y)$. Then
+$$B(T)=B(T')+f(x)+f(y),$$
+because $x$ and $y$ are exactly one level deeper than $z$.</p></div>
+<p class="plain">Splitting a joined symbol back into two costs one extra bit each time either of them is used. That cost is always the same.</p></div>
+<div class="step"><h3>The theorem: induction on $n$</h3><div class="formal"><p><b>Base:</b> for $n=2$, both symbols get one bit, which is the least possible.</p>
+<p><b>Step:</b> let $n\ge 3$. The algorithm joins two lightest symbols $x$ and $y$ into $z$, and then goes on exactly as it would for the $n-1$ symbols with $z$ in place of $x,y$. By the induction hypothesis it builds an optimal tree $H'$ for them. Let $H$ be the final tree. By Lemma 1 there is an optimal tree $T$ for all $n$ symbols in which $x$ and $y$ share a parent. By Lemma 2, used twice,
+$$B(H)=B(H')+f(x)+f(y)\le B(T')+f(x)+f(y)=B(T).$$
+So $H$ is optimal. $\blacksquare$</p></div>
+<p class="plain">The first join is safe, and what remains is the same problem with one symbol less. So every join is safe.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>There are $n-1$ joins, and each uses a fixed number of <a href="#binary-heap">heap</a> operations. So the running time is $O(n\log n)$ for $n$ different symbols. Reading the codes from the tree visits $2n-1$ nodes. Writing them out can take $O(n^2)$ letters in the worst case, when the tree is very uneven.</p></div>
+<p class="plain">The time depends on how many different symbols there are, not on the length of the text. Counting the symbols takes one pass over it.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cse.iitk.ac.in/users/satyadev/au17/huffman.pdf">IIT Kanpur, Huffman coding: optimality</a></li><li><a href="https://courses.cs.washington.edu/courses/cse417/16wi/Slides/Huffman.pdf">University of Washington CSE 417, Huffman codes</a></li></ul></section>

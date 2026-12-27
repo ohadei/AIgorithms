@@ -1,0 +1,25 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Dijkstra decides quickly and never looks back, so negative weights can fool it. Bellman-Ford is more patient. It checks every edge again and again, and good news travels at least one edge further in each round.</p>
+<ol><li><b>Start</b> with distance 0 for the start and ∞ for everything else.</li>
+<li><b>Do $V-1$ rounds.</b> In each round, check every edge: does it give a shorter route to its end?</li>
+<li><b>Do one more check.</b> If something can still improve, the graph has a negative cycle.</li></ol>
+<p class="trap"><b>What is a negative cycle?</b> A loop whose weights add up to less than 0. Each lap makes the route cheaper, so no shortest route exists. Add negative edges above and press New input a few times to see one.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $G=(V,E)$ be a finite directed graph with $n$ vertices and real weights. Let $\delta(v)$ be the length of a shortest path from $s$ to $v$, or $\infty$ if $v$ cannot be reached.</p>
+<div class="claim"><b>Theorem.</b> If no negative cycle can be reached from $s$, the algorithm returns $dist[v]=\delta(v)$ for every $v$. If one can be reached, the algorithm reports it.</div>
+<div class="step"><h3>Lemma 1: distances come from real routes</h3><div class="formal"><p>Whenever $dist[v]$ is finite, it is the weight of some walk from $s$ to $v$. By induction on the updates: $dist[s]=0$ is the empty walk. An update sets $dist[v]=dist[u]+w(u,v)$, which is the weight of a walk to $u$ followed by the edge $(u,v)$.</p></div>
+<p class="plain">We never invent a distance. Each one belongs to a route you could really take.</p></div>
+<div class="step"><h3>Lemma 2: what $k$ rounds achieve</h3><div class="formal"><p>After $k$ rounds, $dist[v]$ is at most the weight of every walk from $s$ to $v$ with at most $k$ edges.</p>
+<p><b>Base:</b> for $k=0$ the only such walk is the empty one, and $dist[s]=0$.</p>
+<p><b>Step:</b> take a walk to $v$ with at most $k$ edges. If it has at most $k-1$ edges, the claim holds by induction, since distances never grow. Otherwise let $(u,v)$ be its last edge, and let $W$ be the weight of the part before it, which has $k-1$ edges. After round $k-1$, $dist[u]\le W$. In round $k$ the edge $(u,v)$ is checked, so afterwards $dist[v]\le dist[u]+w(u,v)\le W+w(u,v)$.</p></div>
+<p class="plain">After one round, all one-edge routes are taken into account. After two rounds, all two-edge routes, and so on.</p></div>
+<div class="step"><h3>No reachable negative cycle</h3><div class="formal"><p>Removing a cycle from a walk does not make it heavier. So for every reachable $v$ there is a shortest walk that is a simple path, with at most $n-1$ edges. By Lemma 2, after $n-1$ rounds $dist[v]\le\delta(v)$. By Lemma 1, $dist[v]\ge\delta(v)$. So they are equal. A vertex that cannot be reached stays at $\infty$, also by Lemma 1.</p>
+<p>In the last check, $\delta(v)\le\delta(u)+w(u,v)$ holds for every edge, so nothing is reported and the distances are returned.</p></div>
+<p class="plain">A sensible route never visits a place twice, so it has at most $n-1$ edges. After $n-1$ rounds we have covered them all.</p></div>
+<div class="step"><h3>A reachable negative cycle</h3><div class="formal"><p>Let $v_0\to v_1\to\dots\to v_k=v_0$ be such a cycle. All its vertices can be reached by paths with at most $n-1$ edges, so by Lemma 2 their distances are finite. Suppose nothing were reported. Then $dist[v_i]\le dist[v_{i-1}]+w(v_{i-1},v_i)$ for $i=1,\dots,k$. Adding these up:
+$$\sum_{i=1}^{k}dist[v_i]\le\sum_{i=1}^{k}dist[v_{i-1}]+\sum_{i=1}^{k}w(v_{i-1},v_i).$$</p>
+<p>The two sums of distances are over the same vertices, so they cancel. This leaves $0\le\sum w(v_{i-1},v_i)$, but the cycle is negative. This is a contradiction, so the cycle is reported. $\blacksquare$</p></div>
+<p class="plain">Around a negative loop there is always some edge that can still improve something. The last check finds it.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>There are $V-1$ rounds and one final check, each going over all $E$ edges. So the running time is $O(V\cdot E)$. Extra memory is $O(V)$.</p></div>
+<p class="plain">Slower than Dijkstra. That is the price of handling negative weights.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/5edb13fb34cbe7f4cdccc13d131772e7_MIT6_006F11_lec17.pdf">MIT 6.006, Shortest Paths III: Bellman-Ford</a></li><li><a href="https://cs.dartmouth.edu/~deepc/LecNotes/cs31/lec19.pdf">Dartmouth CS 31, Bellman-Ford</a></li></ul></section>

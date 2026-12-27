@@ -1,0 +1,27 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Like BFS, but each road has its own length. Think of a navigation app: keep the best time found so far for every place, and each time close the nearest place that is still open.</p>
+<ol><li><b>Start</b> with distance 0 for the start and ∞ for everything else.</li>
+<li><b>Pick the closest open vertex</b> and close it. Its distance is final.</li>
+<li><b>Check its neighbors.</b> If going through it is shorter than what we knew, update them.</li>
+<li><b>Repeat</b> until no reachable vertex is open.</li></ol>
+<p class="trap"><b>When it breaks:</b> with negative weights. Take $A\to B=2$, $A\to C=3$, $C\to B=-2$. Dijkstra closes $B$ at distance 2, but the route through $C$ costs only 1. <a href="#bellman-ford">Bellman-Ford</a> handles this case.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $G=(V,E)$ be a finite graph with weights $w(u,v)\ge 0$. Let $\delta(v)$ be the length of a shortest path from $s$ to $v$, or $\infty$ if there is none, and let $S$ be the set of closed vertices (<code>done</code>).</p>
+<div class="claim"><b>Theorem.</b> At the moment a vertex $u$ enters $S$, $dist[u]=\delta(u)$. At the end, this holds for every $v\in V$.</div>
+<div class="step"><h3>Lemma 1: distances are never too small</h3><div class="formal"><p>At all times $dist[v]\ge\delta(v)$. By induction on the number of updates: at first the claim is clear. An update along $(u,v)$ gives $dist[v]=dist[u]+w(u,v)\ge\delta(u)+w(u,v)\ge\delta(v)$.</p></div>
+<p class="plain">Every finite distance we write down is the length of a real route, so it cannot beat the best route.</p></div>
+<div class="step"><h3>Lemma 2: the heap picks the right vertex</h3><div class="formal"><p>When a vertex $u\notin S$ comes out of the heap, it has the smallest $dist$ of all vertices outside $S$.</p>
+<p>Every update of $dist[v]$ pushes the pair $(dist[v],v)$. So each $v\notin S$ with finite distance has a pair with its current value in the heap, and its other pairs are old and larger. So if the smallest pair belongs to a vertex outside $S$, it is $(dist[u],u)$, and $dist[u]\le dist[v]$ for every $v\notin S$.</p></div>
+<p class="plain">Old entries in the <a href="#binary-heap">heap</a> do no harm: the up-to-date entry of the same vertex always comes out before them.</p></div>
+<div class="step"><h3>The theorem: by contradiction</h3><div class="formal"><p>Let $u$ be the first vertex that enters $S$ with $dist[u]\ne\delta(u)$. By Lemma 1, $dist[u]&gt;\delta(u)$. Since $dist[s]=0=\delta(s)$, we have $u\ne s$, so $s\in S$ just before $u$ enters.</p>
+<p>$\delta(u)$ is finite, so let $P$ be a shortest path from $s$ to $u$. Let $y$ be the first vertex on $P$ outside $S$ at that moment, and $x\in S$ the vertex before it. By the choice of $u$, $dist[x]=\delta(x)$, and the edge $(x,y)$ was checked when $x$ was closed. A prefix of a shortest path is itself a shortest path, so
+$$dist[y]\le\delta(x)+w(x,y)=\delta(y).$$</p>
+<p>The weights are non-negative, so $\delta(y)\le\delta(u)$. We get
+$$dist[y]\le\delta(y)\le\delta(u)&lt;dist[u],$$
+which contradicts Lemma 2, by which $dist[u]\le dist[y]$. So $dist[u]=\delta(u)$. The value does not change after closing: it could only drop, and Lemma 1 does not allow that.</p></div>
+<p class="plain">Suppose we closed a vertex too early, because a shorter route to it exists. That route must pass through an open vertex that is closer, but then we would have picked that one first.</p></div>
+<div class="step"><h3>Finishing up</h3><div class="formal"><p>Pairs enter the heap only when an edge is checked, and each edge is checked a finite number of times, so the algorithm stops. If there is a path from $s$ to $v$, then by induction along the path each vertex on it gets a finite distance, enters the heap and is closed, so $dist[v]=\delta(v)$. If there is no path, then by Lemma 1 $dist[v]=\infty=\delta(v)$. $\blacksquare$</p></div>
+<p class="plain">Everything that can be reached ends up closed with the right distance. Everything else stays at ∞.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>There are $O(E)$ pushes and $O(E)$ pops, and each costs $O(\log E)=O(\log V)$ in a simple graph. With the setup, the running time is $O((V+E)\log V)$. Extra memory is $O(V+E)$, because this version keeps old entries in the heap.</p></div>
+<p class="plain">We pay a little for each edge so that we can always pull out the closest vertex quickly.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://cs.yale.edu/homes/spielman/365/shortestPaths.pdf">Yale, Daniel Spielman, Shortest Paths</a></li><li><a href="https://www.cs.cornell.edu/courses/cs2110/2011su/lectures/lecture24_dijkstra_proof.pdf">Cornell CS 2110, Dijkstra proof of correctness</a></li></ul></section>

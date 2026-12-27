@@ -1,0 +1,24 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>You want to tile a rectangular floor with square tiles, all the same size, without cutting any. What is the largest tile you can use? Its side is the greatest common divisor (gcd) of the two sides. Euclid described this method more than 2,000 years ago.</p>
+<ol><li><b>Fit the largest squares you can</b> into the rectangle. Their side is the shorter side.</li>
+<li><b>Look at the strip that is left.</b> It is a smaller rectangle.</li>
+<li><b>Do the same with the strip,</b> again and again.</li>
+<li><b>When nothing is left,</b> the side of the last square is the answer.</li></ol>
+<p class="trap"><b>Good to know:</b> if the first number is smaller, nothing goes wrong. The first step just swaps the two numbers.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $a\ge 0$ and $b\ge 0$ be integers, not both 0. We write $d\mid a$ for "$d$ divides $a$". The gcd is the largest integer that divides both.</p>
+<div class="claim"><b>Theorem.</b> <code>gcd(a, b)</code> stops and returns the greatest common divisor of $a$ and $b$. For $b\ge 1$ it takes at most $2\lceil\log_2 b\rceil+1$ steps.</div>
+<div class="step"><h3>Lemma: one step keeps the common divisors</h3><div class="formal"><p>For $b\ge 1$, let $a=qb+r$ with $0\le r&lt;b$, so $r=a\bmod b$. Then $a$ and $b$ have exactly the same common divisors as $b$ and $r$.</p>
+<p>If $d\mid a$ and $d\mid b$, then $d\mid a-qb=r$. If $d\mid b$ and $d\mid r$, then $d\mid qb+r=a$.</p></div>
+<p class="plain">A tile that fits the whole floor also fits the leftover strip, and the other way around.</p></div>
+<div class="step"><h3>The invariant</h3><div class="formal"><p>Let $a_0,b_0$ be the input. Whenever the loop condition is checked, $a$ and $b$ have the same common divisors as $a_0$ and $b_0$. This is clear at first, and the lemma keeps it true in every step. So the gcd never changes either.</p></div>
+<p class="plain">The numbers get smaller, but the answer stays the same.</p></div>
+<div class="step"><h3>The end</h3><div class="formal"><p>In every step $b$ is replaced by $a\bmod b$, which is smaller than $b$ and not negative. So the loop ends, with $b=0$. Every integer divides 0, so the common divisors of $a$ and $0$ are the divisors of $a$, and the largest one is $a$. By the invariant, $a$ is the gcd of the input.</p></div>
+<p class="plain">When nothing is left over, the last tile fits everywhere, and no larger one does.</p></div>
+<div class="step"><h3>The number of steps</h3><div class="formal"><p>Let $r_0=a$, $r_1=b$ and $r_{k+2}=r_k\bmod r_{k+1}$. For $k\ge 1$ with $r_{k+1}&gt;0$ we show $r_{k+2}&lt;r_k/2$. Note that $r_{k+1}&lt; r_k$.</p>
+<p>If $r_{k+1}\le r_k/2$, then $r_{k+2}&lt;r_{k+1}\le r_k/2$. If $r_{k+1}&gt;r_k/2$, then it fits once, and $r_{k+2}=r_k-r_{k+1}&lt;r_k/2$.</p>
+<p>So $r_{1+2j}&lt; b/2^j$ for $j\ge 1$, as long as the loop gets that far. For $2^j\ge b$ this is less than 1, so it is 0. After $t$ steps the second number is $r_{t+1}$, so the loop ends after at most $2\lceil\log_2 b\rceil+1$ steps, where the extra 1 covers $b=1$. $\blacksquare$</p></div>
+<p class="plain">Every two steps, the numbers shrink to less than half. So even huge numbers are done quickly.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>$O(\log b)$ steps, each with one division. The memory used is constant, apart from the numbers themselves.</p></div>
+<p class="plain">For numbers up to a billion, at most 61 steps, and usually far fewer.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://classes.csail.mit.edu/6.042/spring18/gcd-euclid.pdf">MIT 6.042, The Euclidean algorithm</a></li><li><a href="https://www.cs.cornell.edu/courses/cs2800/2016sp/lectures/lec11-gcd.html">Cornell CS 2800, Euclid's GCD algorithm</a></li></ul></section>

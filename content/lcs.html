@@ -1,0 +1,24 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>LCS stands for longest common subsequence. Take two words and cross out letters in each until the same word is left in both. How long can that word be? For STONE and LONGEST, the answer is 3: ONE. The same idea helps tools like <code>diff</code> show what changed between two files.</p>
+<ol><li><b>Compare beginnings.</b> Each cell holds the answer for the first few letters of each word.</li>
+<li><b>If the last letters match,</b> use them: one more than the diagonal cell.</li>
+<li><b>If they differ,</b> at least one of them is not needed. Take the better of the cell above and the cell on the left.</li>
+<li><b>Walk back</b> from the last cell to collect the letters.</li></ol>
+<p class="trap"><b>Subsequence or substring?</b> The letters must keep their order, but they do not have to be next to each other.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $X=x_1\dots x_m$ and $Y=y_1\dots y_n$. Write $X_i$ for the first $i$ letters of $X$, and $Y_j$ for the first $j$ letters of $Y$. Let $c(i,j)$ be the length of a longest common subsequence of $X_i$ and $Y_j$.</p>
+<div class="claim"><b>Theorem.</b> When the table is full, $C[i][j]=c(i,j)$ for all $i,j$, and walking back gives a common subsequence of $X$ and $Y$ of length $c(m,n)$.</div>
+<div class="step"><h3>Lemma: the recurrence</h3><div class="formal"><p>$c(i,0)=c(0,j)=0$, and for $i,j\ge 1$:
+$$c(i,j)=\begin{cases}c(i-1,j-1)+1&amp;x_i=y_j\\ \max\{c(i-1,j),\;c(i,j-1)\}&amp;x_i\ne y_j\end{cases}$$</p>
+<p><b>Case $x_i=y_j$.</b> ($\ge$) Adding $x_i$ to an LCS of $X_{i-1}$ and $Y_{j-1}$ gives a common subsequence of $X_i$ and $Y_j$. ($\le$) Take an LCS $Z$ of $X_i$ and $Y_j$. It is not empty, since the single letter $x_i$ is common. Remove its last letter. The other letters appear earlier in both words, so they form a common subsequence of $X_{i-1}$ and $Y_{j-1}$. So $c(i,j)-1\le c(i-1,j-1)$.</p>
+<p><b>Case $x_i\ne y_j$.</b> ($\ge$) A common subsequence of shorter beginnings is also one of $X_i$ and $Y_j$. ($\le$) Take an LCS $Z$ and its places in both words. If $Z$ is empty, the claim is clear. Otherwise its last letter cannot be placed at both $x_i$ and $y_j$, since they differ. So one of these two is not used at all, and $Z$ is a common subsequence of $X_{i-1},Y_j$ or of $X_i,Y_{j-1}$.</p></div>
+<p class="plain">Look only at the two last letters. If they match, using them never hurts. If they differ, they cannot both be the end of the answer, so one can go.</p></div>
+<div class="step"><h3>The table is correct</h3><div class="formal"><p>By induction in the order the cells are filled. The first row and column are 0, as they should be. Each other cell is computed by the recurrence from the cells above, to the left and on the diagonal. These were filled earlier and are correct by the induction hypothesis.</p></div>
+<p class="plain">Each cell uses only answers we already have, so correct answers lead to more correct answers.</p></div>
+<div class="step"><h3>Walking back is correct</h3><div class="formal"><p>Let $Z$ be the letters collected so far, read in reverse. Before every step, $Z$ is a common subsequence of $x_{i+1}\dots x_m$ and $y_{j+1}\dots y_n$, and
+$$|Z|+C[i][j]=C[m][n].$$</p>
+<p>At first $Z$ is empty, $i=m$ and $j=n$. If $x_i=y_j$, this letter is added to the front of $Z$ and $C[i][j]=C[i-1][j-1]+1$, so both claims hold at $(i-1,j-1)$. Otherwise we move to the larger of the two neighbors, which has the same value as $C[i][j]$, and $Z$ does not change. Each step lowers $i+j$, so the walk ends with $i=0$ or $j=0$. Then $C[i][j]=0$, so $|Z|=C[m][n]=c(m,n)$. $\blacksquare$</p></div>
+<p class="plain">On the way back, the letters we have plus the number in the current cell always add up to the full answer.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>There are $(m+1)(n+1)$ cells, each computed in $O(1)$, and the walk back takes at most $m+n$ steps. So time and memory are both $O(mn)$.</p></div>
+<p class="plain">Two texts of 1,000 letters need about a million cells, which is easy for a computer.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://web.stanford.edu/class/archive/cs/cs161/cs161.1168/lecture12.pdf">Stanford CS 161, Dynamic Programming</a></li><li><a href="https://www.comp.nus.edu.sg/~stevenha/cs3230/lectures/lec06.pdf">National University of Singapore CS3230, Dynamic Programming</a></li></ul></section>

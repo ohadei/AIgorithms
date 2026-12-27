@@ -1,0 +1,26 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>You want to connect several towns with cables, using as little cable as possible. Go over the possible cables from cheapest to most expensive. Take each one, unless its two towns are already connected.</p>
+<ol><li><b>Sort the edges</b> by weight.</li>
+<li><b>Look at the next cheapest edge.</b> Are its two ends already in the same group?</li>
+<li><b>If not, take it,</b> and join the two groups. If they are, skip it, because it would only close a loop.</li>
+<li><b>At the end</b> everything is one group, connected by a minimum spanning tree.</li></ol>
+<p class="trap"><b>Not the same as shortest paths:</b> the total weight of the tree is as small as possible, but the route between two vertices inside it may be longer than the shortest one.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $G=(V,E)$ be a finite, connected, undirected graph with real weights. A minimum spanning tree (MST) is a spanning tree with the smallest total weight. Let $T$ be the set of edges taken so far.</p>
+<div class="claim"><b>Theorem.</b> When the algorithm ends, $T$ is a minimum spanning tree of $G$.</div>
+<div class="step"><h3>The invariant</h3><div class="formal"><p>At all times, there is an MST $M$ with $T\subseteq M$.</p>
+<p><b>Initialization:</b> $T=\varnothing$. A finite connected graph has an MST, and it contains $\varnothing$.</p></div>
+<p class="plain">So far, every edge we took fits into some best solution. We have not made a mistake.</p></div>
+<div class="step"><h3>The new edge is a cheapest crossing edge</h3><div class="formal"><p>Suppose $e=(u,v)$ is taken now. Let $S$ be the group of $u$, meaning its connected component in $(V,T)$. Then $v\notin S$, and no edge of $T$ goes between $S$ and $V\setminus S$.</p>
+<p>Let $f$ be any edge of $G$ between $S$ and $V\setminus S$. If $f$ had been looked at before $e$, its ends would have been in different groups then, because groups only grow and its ends are in different groups even now. So $f$ would have been taken, which contradicts that no edge of $T$ crosses. So $f$ is not before $e$ in the sorted order, and $w(e)\le w(f)$.</p></div>
+<p class="plain">Any cheaper edge leaving this group would have been taken already. So this is the cheapest way out.</p></div>
+<div class="step"><h3>The exchange</h3><div class="formal"><p>Let $M\supseteq T$ be an MST from the invariant. If $e\in M$, then $T\cup\{e\}\subseteq M$ and the invariant holds.</p>
+<p>Otherwise, $M$ contains a path from $u\in S$ to $v\notin S$. Some edge $f$ on this path goes between $S$ and $V\setminus S$, so $f\notin T$. Let $M'=(M\setminus\{f\})\cup\{e\}$. Removing $f$ splits $M$ into two parts, with $u$ and $v$ on different sides, and $e$ joins them again, so $M'$ is a spanning tree. Also
+$$w(M')=w(M)-w(f)+w(e)\le w(M),$$
+so $M'$ is an MST too, and $T\cup\{e\}\subseteq M'$.</p></div>
+<p class="plain">If a best solution does not use our edge, swap one of its edges for ours. The result is just as good, so our choice was safe.</p></div>
+<div class="step"><h3>Finishing up</h3><div class="formal"><p>Suppose that at the end $(V,T)$ is not connected. Then, since $G$ is connected, some edge goes between two groups. When it was looked at, its ends were in different groups, so it was taken, a contradiction. So $T$ connects all of $V$, and it has at least $|V|-1$ edges. By the invariant, $T\subseteq M$ for an MST $M$, which has exactly $|V|-1$ edges. So $T=M$. $\blacksquare$</p></div>
+<p class="plain">In the end everything is connected, and every edge fits into a best solution. So what we have is a best solution.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Sorting takes $O(E\log E)=O(E\log V)$ in a simple graph. The smaller group always joins the larger one, so each time a vertex moves one step further from its leader, its group at least doubles. So <a href="#union-find"><code>find</code></a> takes $O(\log V)$ steps, and there are $2E$ such calls. In total, $O(E\log V)$ for a connected graph. Extra memory is $O(V+E)$.</p></div>
+<p class="plain">Most of the work is sorting the edges. Checking groups is quick.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://courses.cs.washington.edu/courses/cse421/24au/lectures/lecture07-mst.pdf">University of Washington CSE 421, Minimum Spanning Trees</a></li><li><a href="https://people.eecs.berkeley.edu/~jordan/courses/170-fall05/notes/lecture8.pdf">UC Berkeley CS 170, Minimum Spanning Trees</a></li></ul></section>

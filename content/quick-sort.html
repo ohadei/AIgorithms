@@ -1,0 +1,26 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Imagine lining up a class by height. Pick one student. Everyone shorter moves to the left, everyone else to the right. That student is now in exactly the right place. Repeat with each side.</p>
+<ol><li><b>Pick a pivot.</b> Here it is the last item.</li>
+<li><b>Partition:</b> go over the other items and collect those smaller than the pivot on the left.</li>
+<li><b>Place the pivot</b> right after the small items. It never moves again.</li>
+<li><b>Sort each side</b> in the same way.</li></ol>
+<p class="trap"><b>When it gets slow:</b> if the array is already sorted, the last item is always the largest, so one side is empty every time. Picking the pivot at random makes this very unlikely.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<div class="claim"><b>Theorem.</b> For every finite array $a$, <code>quick_sort(a)</code> stops and rearranges $a$ into non-decreasing order.</div>
+<div class="step"><h3>Lemma 1: the partition invariant</h3><div class="formal"><p>Let $x=a[hi]$ be the pivot. At the start of every iteration of the loop in <code>partition</code>:</p>
+<p>(a) $a[k]&lt;x$ for all $lo\le k&lt;i$.<br>(b) $a[k]\ge x$ for all $i\le k&lt;j$.<br>(c) $a[hi]=x$, and $a[lo..hi]$ is a permutation of its original items.</p></div>
+<p class="plain">The items we have seen form two groups: the small ones first, then the rest. <code>i</code> marks the border between them.</p></div>
+<div class="step"><h3>Proof of the lemma</h3><div class="formal"><p><b>Initialization:</b> $i=j=lo$, so both ranges are empty.</p>
+<p><b>Maintenance, $a[j]\ge x$:</b> only $j$ grows. The new item joins range (b).</p>
+<p><b>Maintenance, $a[j]&lt;x$:</b> $a[i]$ and $a[j]$ trade places. Now $a[i]&lt;x$, so (a) holds for $i+1$. If $i&lt;j$, the item that moved to position $j$ came from range (b), so it is at least $x$ and (b) holds. If $i=j$, range (b) was empty and stays empty. Since $i\le j&lt;hi$, the pivot is not moved, and a swap keeps the permutation.</p>
+<p><b>Termination:</b> the loop ends with $j=hi$. The last swap puts $x$ at position $i$, and the item it replaces is at least $x$ (or is $x$ itself). So with $p=i$:
+$$a[k]&lt;a[p]\ \ (lo\le k&lt;p),\qquad a[k]\ge a[p]\ \ (p&lt;k\le hi).$$</p></div>
+<p class="plain">A small item trades places with the first item of the "not small" group. Both groups stay correct, and one of them grows.</p></div>
+<div class="step"><h3>The theorem: strong induction on $n=hi-lo+1$</h3><div class="formal"><p><b>Base:</b> For $n\le 1$ there is nothing to sort.</p>
+<p><b>Step:</b> Let $n\ge 2$, and assume the claim for every shorter length. After <code>partition</code>, the pivot is at $p$, and the parts $a[lo..p-1]$ and $a[p+1..hi]$ each have fewer than $n$ items. By the induction hypothesis, both calls stop and sort their part, and they only move items inside it. So every item on the left is still smaller than $a[p]$, every item on the right is still at least $a[p]$, and both sides are sorted. Therefore $a[lo..hi]$ is sorted. $\blacksquare$</p></div>
+<p class="plain">Small items on the left, sorted. The pivot in the middle. The rest on the right, sorted. Put together, everything is sorted.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p><b>Worst case:</b> if one side is always empty, there are $(n-1)+(n-2)+\dots+1=\Theta(n^2)$ comparisons.</p>
+<p><b>Average case:</b> let the values be distinct, in uniformly random order, and call them $z_1&lt;\dots&lt;z_n$. Partitioning only looks at whether each item is smaller than the pivot, so each side is again in uniformly random order. The items $z_i$ and $z_j$ are compared exactly when the first pivot chosen from $\{z_i,\dots,z_j\}$ is one of these two. That has probability $\frac{2}{j-i+1}$. So the expected number of comparisons is
+$$\sum_{i&lt;j}\frac{2}{j-i+1}\le 2n\sum_{k=2}^{n}\frac1k=O(n\log n).$$</p></div>
+<p class="plain">Usually the pivot lands somewhere in the middle and the sort is fast. Only an unlucky pivot at almost every step makes it slow.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://cs.pomona.edu/classes/cs140/archive/2025spring/_static/slides/l09-quicksort-proof.pdf">Pomona College CS 140, Quicksort correctness proof</a></li><li><a href="https://cseweb.ucsd.edu/classes/fa98/cse101/quickproof/quickproof.html">UC San Diego CSE 101, Quicksort correctness proof</a></li></ul></section>

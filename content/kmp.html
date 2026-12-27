@@ -1,0 +1,27 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>You are looking for a word in a long text. After matching a few letters, the next one is wrong. The simple way is to go back and start again one place further. KMP (Knuth-Morris-Pratt) never goes back: it already knows the letters it has just matched, so it knows how much of them can still be used.</p>
+<ol><li><b>Study the pattern first.</b> For each beginning of the pattern, find its longest ending that is also a beginning. This is the <code>fail</code> table.</li>
+<li><b>Read the text one letter at a time.</b> If the letter fits, the match grows by one.</li>
+<li><b>If it does not fit,</b> use the table to shorten the match, and try the same letter again.</li>
+<li><b>When the whole pattern has matched,</b> note the position and keep going.</li></ol>
+<p class="trap"><b>Common mistake:</b> starting again from 0 after a full match. Overlapping matches would be missed: ABA appears twice in ABABA.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $T$ be the text and $P$ the pattern, with $m=|P|\ge 1$. Write $P_k$ for the first $k$ letters of $P$. A <b>border</b> of a word is a shorter word, possibly empty, that is both its beginning and its end.</p>
+<div class="claim"><b>Theorem.</b> <code>kmp(T, P)</code> returns exactly the positions where $P$ appears in $T$.</div>
+<div class="step"><h3>Lemma 1: borders of borders</h3><div class="formal"><p>Let $P_b$ be the longest border of $P_k$, for $k\ge 1$. Then the borders of $P_k$ are $P_b$ itself and the borders of $P_b$.</p>
+<p>A border of $P_b$ is a beginning of $P_b$, so also of $P_k$, and an end of $P_b$, so also of $P_k$. In the other direction, let $P_j$ be a border of $P_k$ with $j&lt;b$. Both $P_j$ and $P_b$ are ends of $P_k$, and $P_j$ is shorter, so $P_j$ is an end of $P_b$. It is also a beginning of $P_b$.</p></div>
+<p class="plain">To list all borders from longest to shortest, keep taking the longest border of the last one.</p></div>
+<div class="step"><h3>Searching: the invariant</h3><div class="formal"><p>Assume the table is right: $fail[k-1]$ is the length of the longest border of $P_k$. After letter $i$ of the text is handled, and before the test for a full match:</p>
+<p>$$k=\max\{\,j\le m : P_j\text{ is an end of }T[0..i]\,\}.$$</p>
+<p>If $k=m$, the code then sets $k$ to the length of the longest border of $P$. So in every case, before the next letter, $k$ is the largest $j&lt;m$ such that $P_j$ is an end of $T[0..i]$. Before the first letter this holds with $k=0$.</p></div>
+<p class="plain"><code>k</code> is the length of the longest beginning of the pattern that ends right where we are in the text.</p></div>
+<div class="step"><h3>Searching: maintenance</h3><div class="formal"><p>Let $x$ be the next letter. A non-empty $P_{j+1}$ is an end of the longer text exactly when $P_j$ is an end of the old text, $j&lt;m$ and $P[j]=x$. All candidates $P_j$ are ends of the old text of length at most $k$. So they are $P_k$ and its borders, by the same argument as in Lemma 1.</p>
+<p>The loop goes through these from longest to shortest, by Lemma 1, and stops at the first $j$ with $P[j]=x$, or at $j=0$. If $P[j]=x$, the new value $j+1$ is the largest possible. Otherwise no candidate works, and 0 is right.</p></div>
+<p class="plain">We try to extend the longest match first, then the next longest, and so on. The first one that works is the best.</p></div>
+<div class="step"><h3>The table is right</h3><div class="formal"><p>By induction on $i$, $fail[i]$ is the length of the longest border of $P_{i+1}$. For $i=0$ it is 0. For $i\ge 1$, <code>prefix_table</code> runs the same loop with the text $P[1..]$. Its candidates are the borders of $P_i$, including the empty one, and it uses only entries of the table that are already known. A non-empty border of $P_{i+1}$ is a border $P_j$ of $P_i$ followed by the letter $P[i]=P[j]$. So the same argument finds the longest one.</p></div>
+<p class="plain">To build the table, the pattern searches for itself inside itself.</p></div>
+<div class="step"><h3>The theorem</h3><div class="formal"><p>$P$ appears in $T$ ending at letter $i$ exactly when $P_m$ is an end of $T[0..i]$. By the invariant, this is exactly when $k=m$, and then the starting position $i-m+1$ is recorded. $\blacksquare$</p></div>
+<p class="plain">Whenever the longest match is the whole pattern, we have found it, and we can never miss one.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>For each letter, $k$ grows by at most 1. Each jump through the table makes $k$ smaller by at least 1, and $k$ is never negative. So there are at most $n$ jumps in total, where $n=|T|$, and the search takes $O(n)$. In the same way, the table takes $O(m)$. In total $O(n+m)$ time, with $O(m)$ extra memory.</p></div>
+<p class="plain">You cannot jump back more often than you moved forward. So the whole text is read in one pass.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cs.dartmouth.edu/~ac/Teach/CS105-Winter05/Notes/georgiev-scribe.pdf">Dartmouth CS 105, String matching</a></li><li><a href="https://classpages.cselabs.umn.edu/Fall-2017/csci4041/slides/week7/10.19.17.pdf">University of Minnesota CSCI 4041, KMP correctness</a></li></ul></section>

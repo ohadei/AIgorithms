@@ -1,0 +1,24 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Think of a cloakroom with numbered hooks. If your ticket tells you the hook, you do not search the whole room. A hash table computes a bucket number from the key itself, so it knows where to look right away.</p>
+<ol><li><b>Compute the bucket.</b> Here we divide the key by the number of buckets and keep the remainder.</li>
+<li><b>To add a key,</b> put it in its bucket. If other keys are already there, they form a chain.</li>
+<li><b>To search,</b> compute the bucket and look only at its chain.</li></ol>
+<p class="trap"><b>What can go wrong:</b> if many keys land in one bucket, its chain gets long and searching gets slow. Real hash tables add buckets as they fill up, and use a better hash function than a plain remainder.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $m\ge 1$ be the number of buckets and $H(k)=k\bmod m$. Let $S$ be the set of keys added so far.</p>
+<div class="claim"><b>Theorem.</b> <code>contains(table, k)</code> returns true exactly when $k\in S$. If each key is equally likely to land in any bucket, independently of the others, then with $n$ keys a search looks at $n/m$ keys on average when the key is missing, and at $1+\frac{n-1}{2m}$ keys on average when it is present.</div>
+<div class="step"><h3>The invariant</h3><div class="formal"><p>Every key $k\in S$ appears exactly once in the table, in the chain of bucket $H(k)$, and nothing else appears.</p>
+<p><b>Initialization:</b> $S=\varnothing$ and all chains are empty.</p>
+<p><b>Maintenance:</b> <code>insert</code> looks only at the chain of $H(k)$. If $k$ is there, nothing changes, and $S\cup\{k\}=S$. If not, then by the invariant $k\notin S$, and $k$ is added once, in the right chain.</p></div>
+<p class="plain">Each key has one place where it is allowed to be, and that is where we put it.</p></div>
+<div class="step"><h3>Searching is correct</h3><div class="formal"><p>The loop compares $k$ with every key in the chain of $H(k)$ until it finds a match. By the invariant, $k$ is in that chain exactly when $k\in S$. The chain is finite, so the loop ends.</p></div>
+<p class="plain">If the key is not in its own bucket, it is not anywhere, so there is no need to look further.</p></div>
+<div class="step"><h3>Average cost when the key is missing</h3><div class="formal"><p>We look at the whole chain of bucket $H(k)$. For each stored key $x$, let $I_x$ be 1 if $H(x)=H(k)$ and 0 otherwise. Then $E[I_x]=\frac1m$. By linearity of expectation, the expected length of the chain is
+$$\sum_{x\in S}E[I_x]=\frac nm.$$</p></div>
+<p class="plain">With $n$ keys spread over $m$ buckets, a typical chain has $n/m$ keys.</p></div>
+<div class="step"><h3>Average cost when the key is present</h3><div class="formal"><p>Let $x_1,\dots,x_n$ be the keys in the order they were added. New keys go to the end of the chain. So to find $x_i$, we look at $x_i$ itself and at the earlier keys in the same bucket, which is $1+\frac{i-1}{m}$ keys on average. If each stored key is equally likely to be searched for, the average is
+$$\frac1n\sum_{i=1}^{n}\Bigl(1+\frac{i-1}{m}\Bigr)=1+\frac{n-1}{2m}.\qquad\blacksquare$$</p></div>
+<p class="plain">On average the key we want is about halfway along its chain.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Computing $H(k)$ takes $O(1)$, so adding and searching take $O(1+n/m)$ on average. If the number of buckets grows along with the number of keys, this is $O(1)$. In the worst case, all keys share one bucket and a search takes $O(n)$. Memory is $O(n+m)$.</p></div>
+<p class="plain">Usually a constant number of steps, no matter how many keys there are. The price is that the keys are not kept in order.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://web.stanford.edu/class/archive/cs/cs161/cs161.1168/lecture9.pdf">Stanford CS 161, Hashing</a></li><li><a href="https://courses.grainger.illinois.edu/cs573/fa2010/notes/12-hashing.pdf">University of Illinois CS 573, Hash tables</a></li></ul></section>

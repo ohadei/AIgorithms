@@ -1,0 +1,31 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>A plain <a href="#binary-search-tree">search tree</a> can grow into a long, slow chain. An AVL tree checks itself after every new key. If one side has become too tall, it turns a small part of the tree to even it out.</p>
+<ol><li><b>Add the key</b> as in any search tree.</li>
+<li><b>Walk back up.</b> At each node, compare the heights of the two sides.</li>
+<li><b>If they differ by 2, rotate.</b> The child on the tall side moves up, and the node moves down to the other side.</li>
+<li><b>Sometimes it takes two rotations:</b> if the new key is on the inner side, first turn the child, then the node.</li></ol>
+<p class="trap"><b>Common mistake:</b> using one rotation when the new key is on the inner side. That only moves the tall part across, and the tree is still out of balance.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>Let $h(t)$ be the number of levels in $t$, with $h=0$ for an empty tree. An <b>AVL tree</b> is a search tree in which the heights of the two sides of every node differ by at most 1.</p>
+<div class="claim"><b>Theorem.</b> If $t$ is an AVL tree, then <code>insert(t, k)</code> returns an AVL tree with keys $K(t)\cup\{k\}$. An AVL tree with $n\ge 1$ keys has at most $2\log_2 n+1$ levels.</div>
+<div class="step"><h3>Rotations keep the order</h3><div class="formal"><p>Let $s$ be the left child of $t$. Let $A$ and $B$ be the left and right subtrees of $s$, and $C$ the right subtree of $t$. The keys satisfy $A&lt;s&lt;B&lt;t&lt;C$. After <code>rotate_right(t)</code>, $s$ is on top, with $A$ on its left and $t$ on its right, and $t$ has $B$ on its left and $C$ on its right. This is a search tree for exactly the same order. A left rotation is the mirror image.</p></div>
+<p class="plain">A rotation changes who is on top, but reading the tree from left to right gives the same list.</p></div>
+<div class="step"><h3>The claim we prove</h3><div class="formal"><p>Let $t'$ be the result of <code>insert(t, k)</code>. We show by induction on the size of $t$:</p>
+<p>(a) $t'$ is an AVL tree with keys $K(t)\cup\{k\}$.<br>(b) $h(t')$ is $h(t)$ or $h(t)+1$.<br>(c) If $h(t)\ge 1$ and $h(t')=h(t)+1$, then the two sides of the root of $t'$ have different heights, and the taller one contains $k$.</p>
+<p><b>Base:</b> for an empty $t$, the result is one node of height 1. If $k$ is already at the root, nothing changes. So assume $k&lt;t.key$; the other side is the mirror image. Let $L$ and $R$ be the two sides, with heights $l$ and $r$, and $L'$ the new left side, with height $l'\in\{l,l+1\}$ by (b).</p></div>
+<p class="plain">Adding one key makes a tree at most one level taller, and if it does, we know which side grew.</p></div>
+<div class="step"><h3>No rotation needed</h3><div class="formal"><p>Suppose $l'-r\le 1$. If $l'=l$, no height has changed. If $l'=l+1$, then $r-l'&lt;r-l\le 1$. Either way the sides differ by at most 1, which gives (a). The height is $1+\max(l',r)$, which gives (b). It grows only if $l'=l+1&gt;\max(l,r)$. Then $l\ge r$, and with $l'\le r+1$ we get $l=r$ and $l'=r+1$. So the left side is taller, and it contains $k$, which is (c).</p></div>
+<p class="plain">If the sides are still close, there is nothing to fix.</p></div>
+<div class="step"><h3>One rotation</h3><div class="formal"><p>Suppose $l'-r\ge 2$. Since $l-r\le 1$, we have $l=r+1$ and $l'=r+2$, so $h(t)=r+2$. Let $s$ be the root of $L'$. $L$ was not empty and it grew, so by (c) the sides of $s$ have different heights, $r+1$ and $r$, and the taller one contains $k$.</p>
+<p>If $k&lt;s.key$, the tall side is $A$: $h(A)=r+1$ and $h(B)=r$. After <code>rotate_right</code>, $t$ has the sides $B$ and $R$, both of height $r$, so its height is $r+1$. And $s$ has the sides $A$ and $t$, both of height $r+1$. Everything is balanced, and the height is $r+2=h(t)$.</p></div>
+<p class="plain">The tall outer part moves up one level, the short part moves down one, and the two sides come out equal.</p></div>
+<div class="step"><h3>Two rotations</h3><div class="formal"><p>If $k&gt;s.key$, the tall side is $B$, with root $u$: $h(B)=r+1$ and $h(A)=r$. Let $B_1$ and $B_2$ be the sides of $u$. Their heights are $r$ or $r-1$, and at least one of them is $r$. After both rotations $u$ is on top. Its left child $s$ has the sides $A$ and $B_1$, and its right child $t$ has the sides $B_2$ and $R$. Since $h(A)=h(R)=r$, both children are balanced and have height $r+1$. So $u$ is balanced, and the height is $r+2=h(t)$.</p>
+<p>In both cases the height has not changed, so (b) holds and (c) has nothing to say.</p></div>
+<p class="plain">The tall part is in the middle, so we lift its root to the top and give each half to one side.</p></div>
+<div class="step"><h3>The tree stays low</h3><div class="formal"><p>Let $N(h)$ be the smallest number of keys in an AVL tree of height $h$. Then $N(1)=1$ and $N(2)=2$. For $h\ge 3$, one side has height $h-1$ and the other at least $h-2$, so
+$$N(h)\ge 1+N(h-1)+N(h-2)\ge 2N(h-2).$$</p>
+<p>By induction $N(h)\ge 2^{(h-1)/2}$. So $n\ge 2^{(h-1)/2}$, which means $h\le 2\log_2 n+1$. $\blacksquare$</p></div>
+<p class="plain">Every two extra levels at least double the number of keys. So a tree with few keys cannot be tall.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Adding or searching visits one node per level, and each node needs $O(1)$ work, including rotations. So both take $O(\log n)$, even in the worst case.</p></div>
+<p class="plain">A little extra work with each new key, and in return no order of keys can make the tree slow.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cs.hunter.cuny.edu/~sweiss/course_materials/csci335/lecture_notes/chapter04.2.pdf">Hunter College CSCI 335, AVL trees</a></li><li><a href="https://www.math.umd.edu/~immortal/CMSC420/notes/avl.pdf">University of Maryland CMSC 420, AVL trees</a></li></ul></section>

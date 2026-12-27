@@ -1,0 +1,25 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>You have a bag that can hold a limited weight, and items with a weight and a value. You take each item whole or not at all. Instead of trying every combination, solve small bags with few items first, and write the answers in a table.</p>
+<ol><li><b>Each cell answers one question:</b> what is the best value using only the first few items, in a bag of size $w$?</li>
+<li><b>Each item gives two options.</b> Leave it and copy the cell above, or take it and add its value to the answer for a smaller bag.</li>
+<li><b>Keep the larger one.</b> Both answers are already in the previous row.</li>
+<li><b>Walk back through the table</b> to find out which items were taken.</li></ol>
+<p class="trap"><b>Common mistake:</b> always taking the item with the best value per weight. With a bag of size 4, one item of weight 3 and value 7, and two items of weight 2 and value 4, that gives 7. The two small items give 8.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>We are given $n$ items with positive integer weights $w_i$ and positive values $v_i$, and an integer capacity $W\ge 0$. For $0\le i\le n$ and $0\le w\le W$, define
+$$OPT(i,w)=\max\Bigl\{\sum_{k\in A}v_k \;:\; A\subseteq\{1,\dots,i\},\ \sum_{k\in A}w_k\le w\Bigr\}.$$</p>
+<div class="claim"><b>Theorem.</b> When the table is full, $K[i][w]=OPT(i,w)$ for all $i,w$. In particular, $K[n][W]$ is the best possible value, and the items found by walking back achieve it.</div>
+<div class="step"><h3>Lemma: the recurrence</h3><div class="formal"><p>$OPT(0,w)=0$. For $i\ge 1$:
+$$OPT(i,w)=\begin{cases}OPT(i-1,w)&amp;w_i&gt;w\\ \max\{OPT(i-1,w),\;OPT(i-1,w-w_i)+v_i\}&amp;w_i\le w\end{cases}$$</p>
+<p><b>($\le$)</b> Let $A$ be an optimal set for $(i,w)$. If $i\notin A$, it is allowed for $(i-1,w)$, so its value is at most $OPT(i-1,w)$. If $i\in A$, then $w_i\le w$, and $A\setminus\{i\}$ is allowed for $(i-1,w-w_i)$. So the value of $A$ is at most $OPT(i-1,w-w_i)+v_i$.</p>
+<p><b>($\ge$)</b> Every set allowed for $(i-1,w)$ is allowed for $(i,w)$. If $w_i\le w$ and $B$ is optimal for $(i-1,w-w_i)$, then $B\cup\{i\}$ is allowed for $(i,w)$, with value $OPT(i-1,w-w_i)+v_i$.</p></div>
+<p class="plain">In the best solution, the last item is either in or out. Either way, the rest must be the best solution to a smaller problem. Otherwise we could replace it and do better.</p></div>
+<div class="step"><h3>The table is correct: induction on $i$</h3><div class="formal"><p><b>Base:</b> $K[0][w]=0=OPT(0,w)$.</p><p><b>Step:</b> assume row $i-1$ is correct. The code computes $K[i][w]$ from row $i-1$ exactly by the recurrence, so $K[i][w]=OPT(i,w)$.</p></div>
+<p class="plain">The first row is right, and each row is built correctly from the one above. So the whole table is right.</p></div>
+<div class="step"><h3>Walking back is correct</h3><div class="formal"><p>Let $C$ be the set of items chosen so far. Before item $i$ is handled:
+$$\sum_{k\in C}v_k+K[i][w]=K[n][W],\qquad \sum_{k\in C}w_k+w=W.$$</p>
+<p>At first $C=\varnothing$, $i=n$ and $w=W$. If $K[i][w]=K[i-1][w]$, item $i$ is not chosen and both equalities still hold. Otherwise, by the recurrence $w_i\le w$ and $K[i][w]=K[i-1][w-w_i]+v_i$, so they hold after adding $i$ and updating $w$. At the end $i=0$ and $K[0][w]=0$, so $C$ has value $K[n][W]$ and weight $W-w\le W$. $\blacksquare$</p></div>
+<p class="plain">If allowing an item changed the value, we must have used it. Subtract its weight and move on to the row above.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>There are $(n+1)(W+1)$ cells, each computed in $O(1)$. So time and memory are both $O(nW)$. This is <b>pseudo-polynomial</b>: writing $W$ in the input takes only $O(\log W)$ bits, so the running time can be exponential in the length of the input.</p></div>
+<p class="plain">Fast when the bag is small. If the capacity is a billion, the table is a billion cells wide.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://courses.cs.duke.edu/spring20/compsci330/lecture4scribe.pdf">Duke COMPSCI 330, Dynamic Programming</a></li><li><a href="https://tildesites.bowdoin.edu/~ltoma/teaching/cs231/2020fall/Lectures/L9-knapsack.pdf">Bowdoin CSCI 2200, The 0-1 Knapsack Problem</a></li></ul></section>

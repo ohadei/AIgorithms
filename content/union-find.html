@@ -1,0 +1,24 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>Imagine people joining into teams, and teams joining into larger teams. You often need to ask: are these two on the same team? Union-Find gives each team a captain. Two people are on the same team exactly when they have the same captain.</p>
+<ol><li><b>At first,</b> everyone is a team of one and their own captain.</li>
+<li><b>To find a captain,</b> follow the arrows until you reach someone who points to themselves.</li>
+<li><b>To join two teams,</b> the captain of the smaller team points to the captain of the larger one.</li>
+<li><b>A shortcut:</b> after each search, everyone we passed points straight to the captain.</li></ol>
+<p class="trap"><b>Common mistake:</b> connecting the two people instead of their captains. The rest of their teams would be left behind.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>An item $r$ with $parent[r]=r$ is called a <b>root</b>. Call two items <b>connected</b> if a chain of performed unions links them. The depth of an item is the number of arrows from it to its root.</p>
+<div class="claim"><b>Theorem.</b> <code>find(a)</code> and <code>find(b)</code> return the same root exactly when $a$ and $b$ are connected. Every <code>find</code> follows at most $\log_2 n$ arrows.</div>
+<div class="step"><h3>The invariant</h3><div class="formal"><p>Before and after every operation:</p>
+<p>(a) Following the arrows from any item ends at a root.<br>(b) Two items lead to the same root exactly when they are connected.<br>(c) For every root $r$, $size[r]$ is the number of items that lead to $r$.<br>(d) An item of depth $d$ with root $r$ satisfies $2^d\le size[r]$.</p>
+<p><b>Initialization:</b> each item is its own root, with depth 0 and size 1.</p></div>
+<p class="plain">Each group is one tree with one captain, and deep trees must be large.</p></div>
+<div class="step"><h3>Finding keeps it</h3><div class="formal"><p><code>find(x)</code> first reaches the root $r$, by (a). Then it makes the items on the path point straight to $r$. Every item still leads to the same root as before, so (a), (b) and (c) hold. No depth has grown, so (d) holds.</p></div>
+<p class="plain">The shortcut changes the way to the captain, but not who the captain is.</p></div>
+<div class="step"><h3>Joining keeps it</h3><div class="formal"><p>Let $a$ and $b$ be the two roots. If $a=b$, the two items were already connected, by (b), and nothing changes. Otherwise assume $size[a]\ge size[b]$. Now $b$ points to $a$. All items that led to $b$ lead to $a$, and these are exactly the two groups that the new union connects. So (a) and (b) hold, and the sizes add up, which gives (c).</p>
+<p>For (d), items that led to $a$ keep their depth while the size grows. An item that led to $b$ with depth $d$ now has depth $d+1$, and
+$$2^{d+1}=2\cdot 2^d\le 2\,size[b]\le size[a]+size[b],$$
+which is the new size. $\blacksquare$</p></div>
+<p class="plain">You only get one step further from your captain when your team at least doubles. That cannot happen often.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>By (d), $d\le\log_2 size[r]\le\log_2 n$. So <code>find</code> and <code>union</code> take $O(\log n)$ in the worst case. Together with the shortcuts, the average over many operations is $O(\alpha(n))$, where $\alpha$ is the inverse Ackermann function. This stronger bound was proved by Tarjan, and we do not prove it here.</p></div>
+<p class="plain">In practice $\alpha(n)$ is never more than 4, so each operation is almost free. <a href="#kruskal">Kruskal</a> relies on this.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://www.cs.cmu.edu/~15451-s25/notes/lecture08.pdf">Carnegie Mellon 15-451, Union-Find</a></li><li><a href="https://courses.grainger.illinois.edu/cs473/fa2013/notes/16-unionfind.pdf">University of Illinois CS 473, Union-Find</a></li></ul></section>

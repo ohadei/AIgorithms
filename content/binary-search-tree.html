@@ -1,0 +1,22 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>It works like a guessing game: "Is your number smaller or larger than 50?" Each answer sends you left or right. A binary search tree stores the keys so that every key asks this question for you.</p>
+<ol><li><b>The rule:</b> everything on the left of a key is smaller, and everything on the right is larger.</li>
+<li><b>To search,</b> start at the top and compare. Go left if your key is smaller, right if it is larger.</li>
+<li><b>To add a key,</b> search for it. The empty spot where the search ends is where it belongs.</li></ol>
+<p class="trap"><b>When it gets slow:</b> add 1, 2, 3, 4, 5 in this order and every key goes to the right. The tree becomes a long chain. An <a href="#avl-tree">AVL tree</a> prevents this.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>A tree is a <b>search tree</b> if for every node $x$, all keys in its left subtree are smaller than $x.key$ and all keys in its right subtree are larger. Write $K(t)$ for the set of keys in $t$.</p>
+<div class="claim"><b>Theorem.</b> If $t$ is a search tree, then <code>insert(t, k)</code> returns a search tree with keys $K(t)\cup\{k\}$, and <code>search(t, k)</code> returns whether $k\in K(t)$.</div>
+<div class="step"><h3>Adding a key: induction on the size of $t$</h3><div class="formal"><p><b>Base:</b> if $t$ is empty, the result is a single node with key $k$.</p>
+<p><b>Step:</b> let $x$ be the root. If $k=x.key$, the tree is returned unchanged. If $k&lt;x.key$, the left subtree $L$ is smaller than $t$, so by the induction hypothesis it is replaced by a search tree $L'$ with $K(L')=K(L)\cup\{k\}$. All these keys are smaller than $x.key$, and the right subtree has not changed. So $t$ is a search tree, with keys $K(t)\cup\{k\}$. The case $k&gt;x.key$ is symmetric.</p></div>
+<p class="plain">A small key only ever goes into the "smaller" side, so the rule stays true at every node we pass.</p></div>
+<div class="step"><h3>Searching: the invariant</h3><div class="formal"><p>Let $t_0$ be the whole tree. Whenever the loop condition is checked, $t$ is a search tree and
+$$k\in K(t_0)\iff k\in K(t).$$</p>
+<p><b>Initialization:</b> $t=t_0$.</p>
+<p><b>Maintenance:</b> suppose $k&lt;t.key$. Every key in the right subtree is larger than $t.key&gt;k$, and $k\ne t.key$. So $k\in K(t)$ exactly when $k$ is in the left subtree, which is the new $t$. The case $k&gt;t.key$ is symmetric.</p></div>
+<p class="plain">We only turn away from the side that cannot contain the key, so we never lose it.</p></div>
+<div class="step"><h3>Searching: the end</h3><div class="formal"><p>$t$ moves one level down each time, so the loop ends. If $t$ is not empty, then $t.key=k$, so $k$ is in the tree and the answer is true. If $t$ is empty, then $k\notin K(t)$, and by the invariant $k\notin K(t_0)$, so the answer is false. $\blacksquare$</p></div>
+<p class="plain">Either we land on the key, or we run out of tree in the only place where it could have been.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>Both operations visit one node per level, so they take $O(h)$, where $h$ is the number of levels. A tree with $h$ levels has at most $2^h-1$ nodes, so $\lceil\log_2(n+1)\rceil\le h\le n$. The best case is logarithmic and the worst case is linear.</p></div>
+<p class="plain">Fast when the tree is bushy, slow when it is a chain. The order in which keys arrive decides which one you get.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://pages.cpsc.ucalgary.ca/~jacobs/Courses/cpsc331/F10/handouts/lecture14-example.html">University of Calgary CPSC 331, Correctness of binary search tree algorithms</a></li><li><a href="https://salil.seas.harvard.edu/resource/cs120-fall2021-lec5pdf">Harvard CS 120, Binary search trees</a></li></ul></section>

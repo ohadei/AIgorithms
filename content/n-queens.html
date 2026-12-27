@@ -1,0 +1,25 @@
+<section class="simple"><h2>The idea in plain words</h2>
+<p>In chess, a queen attacks along rows, columns and diagonals. Can you put $n$ queens on an $n\times n$ board so that none attacks another? The method is what you do in a maze: walk on, and when you hit a dead end, go back to the last choice and try something else. This is called backtracking.</p>
+<ol><li><b>Fill the board row by row,</b> with one queen in each row.</li>
+<li><b>In each row, try the columns from left to right</b> and take the first safe one.</li>
+<li><b>If no column is safe,</b> go back one row and move that queen further.</li>
+<li><b>When every row has a queen,</b> you are done.</li></ol>
+<p class="trap"><b>Common mistake:</b> forgetting to take the queen off the board when going back. It would keep blocking squares that are really free.</p></section>
+<section class="proof"><h2>Formal proof</h2>
+<p>The list $cols=(c_0,\dots,c_{r-1})$ describes a board with a queen in row $i$ and column $c_i$ for each $i&lt;r$. Call the board <b>safe</b> if no two queens attack each other, meaning $c_i\ne c_j$ and $|c_i-c_j|\ne|i-j|$ for all $i\ne j$. A <b>solution</b> is a safe board with $n$ queens.</p>
+<div class="claim"><b>Theorem.</b> <code>n_queens(n)</code> stops. It returns a solution if there is one, and nothing otherwise.</div>
+<div class="step"><h3>The board is always safe</h3><div class="formal"><p>The empty board is safe. A queen in column $c$ is added in row $r$ only if $c\ne c_i$ and $|c-c_i|\ne r-i$ for every $i&lt;r$, so the new board is safe. Removing a queen cannot create an attack.</p></div>
+<p class="plain">We check before placing each queen, so there is never an attack on the board.</p></div>
+<div class="step"><h3>The claim we prove</h3><div class="formal"><p>Suppose <code>solve()</code> is called when $cols$ is a safe board $B$ with $r$ queens. Then the call ends, and:</p>
+<p>(a) If some solution begins with $B$, it returns true, and $cols$ is such a solution.<br>(b) If not, it returns false, and $cols$ is $B$ again.</p>
+<p>The proof is by induction on $n-r$, the number of rows still empty.</p></div>
+<p class="plain">Each call answers one question: can this board be completed? If not, it leaves the board as it found it.</p></div>
+<div class="step"><h3>Base and step</h3><div class="formal"><p><b>Base:</b> for $r=n$, $B$ is itself a solution, and the call returns true.</p>
+<p><b>Step:</b> let $r&lt;n$. The loop goes over all columns $c$. If $c$ is not safe, no solution begins with $B$ followed by $c$. If it is safe, <code>solve()</code> is called for the board $B,c$, which has one empty row less, so the induction hypothesis holds for it. If it returns true, $cols$ is a solution that begins with $B$, and we return true. If it returns false, no solution begins with $B,c$, and $cols$ is $B,c$ again. After <code>pop</code> it is $B$.</p>
+<p>Every solution that begins with $B$ has some column in row $r$, so it begins with $B,c$ for one of the columns we tried. So if the loop ends, there is no such solution, and returning false is right. $\blacksquare$</p></div>
+<p class="plain">In this row the queen must go somewhere, and we try every option. If none works, the problem lies further up.</p></div>
+<div class="step"><h3>The theorem</h3><div class="formal"><p>Every solution begins with the empty board. So the first call finds a solution if there is one, and otherwise returns false.</p></div>
+<p class="plain">The method never gives up while there is still something to try, so it cannot miss a solution.</p></div></section>
+<section class="cost"><h2>What it costs</h2><div class="formal"><p>The queens on the board are always in different columns, so there are at most $\frac{n!}{(n-r)!}$ boards with $r$ queens. In total there are at most $\sum_{k=0}^{n}\frac{n!}{k!}&lt;e\cdot n!$ calls. Each call checks $n$ columns, and each check takes $O(n)$. So the running time is $O(n^2\cdot n!)$. This is only an upper bound. Memory is $O(n)$.</p></div>
+<p class="plain">It grows extremely fast, but dead ends are noticed early, so in practice it does far less work than the bound suggests.</p></section>
+<section class="sources"><h2>Sources</h2><ul><li><a href="https://courses.grainger.illinois.edu/cs573/fa2010/notes/03-backtracking.pdf">University of Illinois CS 573, Backtracking</a></li><li><a href="https://www2.cs.uh.edu/~panruowu/2024f_cosc3320/lec3_backtrack.pdf">University of Houston COSC 3320, Backtracking</a></li></ul></section>
