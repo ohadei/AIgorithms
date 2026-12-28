@@ -1,14 +1,24 @@
-"""Build the static site into site/. Run: python build.py"""
+"""Build the static site into site/. Run: python build.py
+
+Every algorithm gets its own address, such as /dijkstra/. The option --preview writes links
+as dijkstra/index.html, for places that do not open a folder's index.html by themselves.
+"""
 import json
+import os
+import re
 import shutil
+import sys
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 
 from algorithms import REGISTRY, run_json
 from algorithms.core import plain_source
 
 ROOT = Path(__file__).parent
-OUT = ROOT / "site"
+# The public address, used in shared links and in the sitemap. GitHub Pages passes the real one when it publishes.
+SITE_URL = (os.environ.get("SITE_URL") or "https://ohadei.github.io/AIgorithms").rstrip("/") + "/"
+REPORT_URL = "https://github.com/ohadei/AIgorithms/issues/new"
 # The site name, with a serif on the I so that it cannot be read as an l.
 NAME = '<span class="name"><span class="ai">A<span class="serif-i">I</span></span>gorithmsHub</span>'
 LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
@@ -59,7 +69,7 @@ def control(page, p):
             f'maxlength="80" autocomplete="off" placeholder="{escape(p["placeholder"])}"></label>')
 
 
-def algorithm_page(page, first):
+def algorithm_page(page, first, link):
     title, cost, tagline, _, level, _ = PAGES[page]
     module, topic, order = REGISTRY[page], TOPIC_OF[page], list(PAGES)
     controls = "".join(control(page, p) for p in module.PARAMS)
@@ -68,11 +78,13 @@ def algorithm_page(page, first):
     code = "".join(f"<span>{escape(line) or ' '}</span>" for line in plain_source(module.SOURCE).split("\n"))
     here = order.index(page)
     before, after = order[here - 1] if here else None, order[here + 1] if here + 1 < len(order) else None
-    links = (f'<a href="#{before}"><span>Previous</span><b>{PAGES[before][0]}</b></a>' if before else "<span></span>") + \
-            (f'<a class="after" href="#{after}"><span>Next</span><b>{PAGES[after][0]}</b></a>' if after else "")
-    return f'''<main class="algo" id="p-{page}" hidden>
+    links = (f'<a href="{link(before)}"><span>Previous</span><b>{PAGES[before][0]}</b></a>' if before else "<span></span>") + \
+            (f'<a class="after" href="{link(after)}"><span>Next</span><b>{PAGES[after][0]}</b></a>' if after else "")
+    article = (ROOT / "content" / f"{page}.html").read_text("utf-8")
+    article = re.sub(r'href="#([a-z-]+)"', lambda m: f'href="{link(m[1])}"', article)
+    return f'''<main class="algo" id="p-{page}">
 <div class="wrap top"><h1>{title}</h1><p>{tagline}</p>
-<p class="facts"><a href="#{topic}">{TOPICS[topic][0]}</a><span>{LEVELS[level]}</span><span>{cost}</span></p></div>
+<p class="facts"><a href="{link("", topic)}">{TOPICS[topic][0]}</a><span>{LEVELS[level]}</span><span>{cost}</span></p></div>
 <div class="lab"><div class="wrap">
 <div class="controls">{controls}</div>
 <p class="note" role="status"></p>
@@ -82,47 +94,83 @@ def algorithm_page(page, first):
 <label class="speed" for="{page}-speed">Speed: slow <input type="range" class="pace" id="{page}-speed" min="1" max="10" value="4"> fast</label></div>
 <div class="code"><h2>The Python code</h2><pre>{code}</pre><div class="state"></div></div></div>
 </div></div>
-<article class="wrap read">{(ROOT / "content" / f"{page}.html").read_text("utf-8")}</article>
+<article class="wrap read">{article}</article>
 <nav class="wrap around" aria-label="More algorithms">{links}</nav>
 </main>'''
 
 
-def main():
-    (OUT / "data").mkdir(parents=True, exist_ok=True)
-
-    def write(name, data):
-        (OUT / name).write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), "utf-8")
-    steps = {}
-    for page, info in PAGES.items():
-        seed = info[3]
-        steps[page] = json.loads(run_json(page, "{}", seed))["steps"]
-        write(f"data/{page}.json", {"seed": seed, "steps": steps[page]})
-    shutil.copytree(ROOT / "runtime", OUT / "runtime", dirs_exist_ok=True)
-    write("data/engine.json", {"code": {f.name: f.read_text("utf-8") for f in sorted((ROOT / "algorithms").glob("*.py"))},
-                               "sizes": {f.name: f.stat().st_size for f in (ROOT / "runtime").glob("python-*.json")}})
-    for name in ("style.css", "app.js"):
-        write(name, (ROOT / "web" / name).read_text("utf-8"))
-    at = 12
-    demo = steps["dijkstra"][at]
+def home_page(demo, at, link):
     fill = {
-        "NAME": NAME,
-        "COUNT": str(len(PAGES)),
-        "NAV": "".join(f'<a href="#{t}">{title}</a>' for t, (title, _) in TOPICS.items()),
+        "COUNT": str(len(PAGES)), "START": link("binary-search"),
         "CHIPS": '<button type="button" data-topic="" aria-pressed="true">All</button>' + "".join(
             f'<button type="button" data-topic="{t}" aria-pressed="false">{title}</button>' for t, (title, _) in TOPICS.items()),
         "LIST": "".join(f'<section data-topic="{t}"><h2>{title}</h2>' + "".join(
-            f'<a href="#{p}" data-level="{v[4]}" data-words="{escape(" ".join((v[0], v[2], v[5], title)).lower())}">'
+            f'<a href="{link(p)}" data-level="{v[4]}" data-words="{escape(" ".join((v[0], v[2], v[5], title)).lower())}">'
             f'<b>{v[0]}</b><span>{v[2]}</span><span class="o">{v[1]}</span><span class="l">{LEVELS[v[4]]}</span></a>'
             for p, v in items.items()) + "</section>" for t, (title, items) in TOPICS.items()),
-        "PAGES": "\n".join(algorithm_page(p, steps[p][0]) for p in PAGES),
         "DEMO_AT": str(at), "DEMO_SVG": demo["svg"], "DEMO_TEXT": escape(demo["text"]),
     }
-    html = (ROOT / "web" / "template.html").read_text("utf-8")
+    return replace((ROOT / "web" / "home.html").read_text("utf-8"), fill)
+
+
+def replace(html, fill):
     for key, value in fill.items():
         html = html.replace("{{" + key + "}}", value)
-    write("index.html", html)
-    print("built", OUT)
+    return html
+
+
+def frame(body, page, title, description, root, link, report):
+    """The parts that all pages share. `root` leads from this page back to the top of the site."""
+    return replace((ROOT / "web" / "frame.html").read_text("utf-8"), {
+        "BODY": body, "TITLE": escape(title), "DESCRIPTION": escape(description), "NAME": NAME, "ROOT": root, "HOME": link(""),
+        "NAV": "".join(f'<a href="{link("", t)}"{" aria-current=page" if page and TOPIC_OF[page] == t else ""}>{name}</a>'
+                       for t, (name, _) in TOPICS.items()),
+        "ADDRESS": SITE_URL + (page + "/" if page else ""), "PICTURE": f"{SITE_URL}previews/{page or 'home'}.png",
+        "REPORT": escape(f"{REPORT_URL}?title={quote(report)}"),
+    })
+
+
+def main(out=ROOT / "site", preview=False):
+    if out.exists():
+        shutil.rmtree(out)
+    index = "index.html" if preview else ""
+
+    def write(name, data):
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False), "utf-8")
+
+    def linker(root):
+        def link(page, anchor=""):
+            return (root + (page + "/" if page else "") + index or "./") + ("#" + anchor if anchor else "")
+        return link
+
+    steps = {}
+    for page, info in PAGES.items():
+        steps[page] = json.loads(run_json(page, "{}", info[3]))["steps"]
+        write(f"data/{page}.json", {"seed": info[3], "steps": steps[page]})
+        body = algorithm_page(page, steps[page][0], linker("../"))
+        write(f"{page}/index.html", frame(
+            body, page, f"{info[0]}: visualization, explanation and proof | AIgorithmsHub",
+            f"{info[2]} Step-by-step {info[0]} visualization with Python code, a simple explanation and a formal proof.",
+            "../", linker("../"), f"Mistake in {info[0]}: "))
+    about = "See how algorithms work: step-by-step visualizations you control, simple explanations and full formal proofs."
+    at = 12
+    write("index.html", frame(home_page(steps["dijkstra"][at], at, linker("")), "", "AIgorithmsHub: see how algorithms work",
+                              about, "", linker(""), "Mistake: "))
+    lost = '<main class="wrap lost"><h1>This page does not exist</h1><p>The address may have changed. All the algorithms are on the home page.</p></main>'
+    # A missing page can be at any depth, so everything on it uses the full address.
+    write("404.html", frame(lost, "", "Page not found | AIgorithmsHub", about, SITE_URL, linker(SITE_URL), "Broken link: "))
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(f"<url><loc>{SITE_URL}{p + '/' if p else ''}</loc></url>\n" for p in ("", *PAGES)) + "</urlset>\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
+    write("data/engine.json", {"code": {f.name: f.read_text("utf-8") for f in sorted((ROOT / "algorithms").glob("*.py"))},
+                               "sizes": {f.name: f.stat().st_size for f in (ROOT / "runtime").glob("python-*.json")}})
+    for name in ("style.css", "app.js"):
+        shutil.copy(ROOT / "web" / name, out / name)
+    for name in ("runtime", "previews"):
+        shutil.copytree(ROOT / name, out / name)
+    print("built", out)
 
 
 if __name__ == "__main__":
-    main()
+    main(preview="--preview" in sys.argv)

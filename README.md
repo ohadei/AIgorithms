@@ -15,6 +15,7 @@ A website that teaches algorithms with step-by-step visualizations, simple expla
 | `algorithms/` | Python: the algorithms, their steps, the text for each step and the SVG drawing |
 | `content/` | The explanation and proof on each page |
 | `web/` | The page frame: styles, buttons and timer |
+| `previews/` | The picture shown when a page is shared, made by `tools/make_previews.py` |
 | `runtime/` | Python for the browser ([Pyodide](https://pyodide.org) 0.27.7, MPL-2.0), packed by `tools/make_runtime.py` |
 | `tests/` | Checks against brute force, and checks of what each proof claims while the code runs |
 | `site/` | The built site, made by `build.py`. It is not stored in git |
@@ -43,6 +44,7 @@ Every push to `main` runs the tests, builds the site and publishes it to GitHub 
 1. Create `algorithms/<name>.py` with `SOURCE`, `PARAMS`, `trace` and `run`. `binary_search.py` is a good starting point.
 2. Add it to `REGISTRY` in `algorithms/__init__.py` and to `TOPICS` in `build.py`, in the same order.
 3. Write its explanation and proof in `content/<id>.html`.
-4. Add a test, then run `build.py` again.
+4. Run `tools/make_previews.py` for its sharing picture.
+5. Add a test, then run `build.py` again.
 
 The code and content were written with the help of AI.

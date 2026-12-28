@@ -1,9 +1,10 @@
-// Page plumbing only: routing, buttons and timers. The algorithms, drawings and
+// Page plumbing only: buttons, search and timers. The algorithms, drawings and
 // explanations all come from the Python package in ../algorithms, run by Pyodide.
 {
 const $ = (selector, root = document) => root.querySelector(selector);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const getJSON = path => fetch(path).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+const root = document.documentElement.dataset.root;      // from this page to the top of the site
+const getJSON = path => fetch(root + path).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
 
 // Python itself is part of the site, in runtime/. Nothing is fetched from another site.
 let python, ready = false, progress = () => {};
@@ -13,7 +14,7 @@ async function download(names, sizes) {
   const total = names.reduce((sum, n) => sum + sizes[n], 0);
   let got = 0;
   return Promise.all(names.map(async name => {
-    const response = await fetch('runtime/' + name);
+    const response = await fetch(root + 'runtime/' + name);
     if (!response.ok) throw Error(name + ' ' + response.status);
     const reader = response.body.getReader(), pieces = [];
     for (;;) {
@@ -35,7 +36,7 @@ function startPython() {
     const bytes = await download(names, files.sizes);
     await new Promise((ok, fail) => {
       const tag = document.createElement('script');
-      tag.src = 'runtime/pyodide.js';
+      tag.src = root + 'runtime/pyodide.js';
       tag.onload = ok; tag.onerror = () => fail(Error('pyodide.js'));
       document.head.append(tag);
     });
@@ -46,7 +47,7 @@ function startPython() {
       return part ? Promise.resolve(new Response(bytes[names.indexOf(part[0])], { headers: { 'Content-Type': part[1] } })) : realFetch(url, options);
     };
     let vm;
-    try { vm = await loadPyodide({ indexURL: new URL('runtime/', document.baseURI).href }); }
+    try { vm = await loadPyodide({ indexURL: new URL(root + 'runtime/', document.baseURI).href }); }
     finally { window.fetch = realFetch; }
     vm.FS.mkdirTree('/app/algorithms');
     for (const [name, code] of Object.entries(files.code)) vm.FS.writeFile('/app/algorithms/' + name, code);
@@ -137,9 +138,14 @@ class Lab {
   stop() { clearTimeout(this.timer); this.timer = 0; this.q('.play').textContent = 'Play'; }
 }
 
-const labs = {};
-for (const page of document.querySelectorAll('.algo')) labs[page.id.slice(2)] = new Lab(page);
+function algorithmPage(page) {
+  const typeset = () => window.renderMathInElement?.(page, { throwOnError: false,
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
+  new Lab(page).open();
+  typeset();
+}
 
+function homePage() {
 // home page animation
 const demo = { steps: [], at: 0, timer: 0 };
 const demoButton = $('#demo-toggle');
@@ -162,8 +168,9 @@ function filter() {
   for (const section of document.querySelectorAll('.list section')) {
     let here = 0;
     for (const row of section.querySelectorAll('a')) {
+      const text = ` ${row.dataset.words} ${row.dataset.words.replace(/[-/(]/g, ' ')}`;   // match the start of a word
       const ok = (!pick.topic || section.dataset.topic === pick.topic) && (!pick.level || row.dataset.level === pick.level)
-        && words.every(w => row.dataset.words.includes(w));
+        && words.every(w => text.includes(' ' + w));
       row.hidden = !ok; here += ok;
     }
     section.hidden = !here; shown += here;
@@ -176,33 +183,27 @@ search.oninput = filter;
 for (const kind of ['topic', 'level'])
   for (const chip of document.querySelectorAll(`.chips [data-${kind}]`)) chip.onclick = () => { pick[kind] = chip.dataset[kind]; filter(); };
 
-// Typeset a page only when it is opened: all twenty at once would be slow on a phone.
-const typeset = new Set();
-function math(page) {
-  if (typeset.has(page) || !window.renderMathInElement) return;
-  typeset.add(page);
-  renderMathInElement(page, { throwOnError: false,
-    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] });
-}
+// Links from before each algorithm had its own page, such as #dijkstra
+const old = document.querySelector(`.list a[href^="${CSS.escape(location.hash.slice(1))}/"]`);
+if (location.hash && old) return location.replace(old.href);
 
 const topics = [...document.querySelectorAll('.list section')].map(s => s.dataset.topic);
-function route(first) {
-  const id = location.hash.slice(1), lab = labs[id], topic = topics.includes(id) ? id : '';
-  $('#home').hidden = !!lab;
-  for (const [key, other] of Object.entries(labs)) { other.page.hidden = key !== id; if (key !== id) other.stop(); }
-  document.querySelectorAll('header nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = lab ? $('h1', lab.page).textContent + ' | AIgorithmsHub' : 'AIgorithmsHub';
-  if (lab) { demoRun(false); lab.open(); math(lab.page); }
-  else {
-    if (topic || id === 'home') { pick.topic = topic; pick.level = ''; search.value = ''; filter(); }
-    if (!demo.steps.length) getJSON('data/dijkstra.json').then(d => {
-      demo.steps = d.steps; demo.at = +$('#demo').dataset.at;
-      if (!calm && !labs[location.hash.slice(1)]) demoRun(true);
-    }, () => { demoButton.hidden = true; });
-  }
-  if (topic) $('#list').scrollIntoView();
-  else if (first !== true) scrollTo(0, 0);
+function route() {
+  const topic = topics.includes(location.hash.slice(1)) ? location.hash.slice(1) : '';
+  document.querySelectorAll('header nav a').forEach(a => topic && a.hash === '#' + topic ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (!topic) return;
+  Object.assign(pick, { topic, level: '' }); search.value = ''; filter();
+  $('#list').scrollIntoView();
 }
 addEventListener('hashchange', route);
-route(true);
+route();
+getJSON('data/dijkstra.json').then(d => {
+  demo.steps = d.steps; demo.at = +$('#demo').dataset.at;
+  if (!calm) demoRun(true);
+}, () => { demoButton.hidden = true; });
+}
+
+const page = $('.algo');
+if (page) algorithmPage(page);
+else if ($('#home')) homePage();
 }

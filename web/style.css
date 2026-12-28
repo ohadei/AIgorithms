@@ -88,7 +88,8 @@ input[type=text]{height:44px;width:100%;padding:0 10px;font-size:16px;border:1px
 .katex{direction:ltr;unicode-bidi:isolate;font-size:1.08em!important}@media(min-width:721px){.read .katex{white-space:nowrap}}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding-block:4px;margin:.5em 0!important}
 .sources{font-size:16px}
-footer{background:var(--band);color:#d5def5;padding-block:24px;font-size:16px}footer p{margin:0;max-width:60em}
+footer{background:var(--band);color:#d5def5;padding-block:24px;font-size:16px}footer p{margin:0;max-width:60em}footer a{color:#fff}
+.lost{padding-block:64px 96px}.lost h1{font-size:40px}
 
 /* drawing: Python picks the classes, this file picks the colours */
 svg text{fill:var(--ink);font-family:Rubik,Arial,sans-serif;font-weight:500}

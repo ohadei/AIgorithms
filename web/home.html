@@ -1,0 +1,12 @@
+<main id="home">
+<section class="hero"><div class="wrap"><div><h1>See how algorithms work</h1>
+<p>{{COUNT}} algorithms and data structures, with visualizations you control, a simple explanation of every step, and a full formal proof for each one.</p>
+<a class="go" href="{{START}}">Start with Binary Search</a></div>
+<figure><div class="pic" id="demo" data-at="{{DEMO_AT}}">{{DEMO_SVG}}</div><figcaption><span id="demo-text">{{DEMO_TEXT}}</span><button type="button" id="demo-toggle">Play</button></figcaption></figure></div></section>
+<div class="wrap list" id="list">
+<div class="find"><label for="search">Find an algorithm</label><input type="text" id="search" autocomplete="off" placeholder="e.g. shortest path, tree, sorting">
+<div class="chips" id="topics" role="group" aria-label="Topic">{{CHIPS}}</div>
+<div class="chips" id="levels" role="group" aria-label="Level"><button type="button" data-level="" aria-pressed="true">Any level</button><button type="button" data-level="1" aria-pressed="false">Beginner</button><button type="button" data-level="2" aria-pressed="false">Intermediate</button><button type="button" data-level="3" aria-pressed="false">Advanced</button></div>
+<p id="none" role="status" hidden>No algorithm matches. Try another word, or choose All.</p></div>
+{{LIST}}</div>
+</main>
