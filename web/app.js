@@ -191,7 +191,7 @@ function route(first) {
   $('#home').hidden = !!lab;
   for (const [key, other] of Object.entries(labs)) { other.page.hidden = key !== id; if (key !== id) other.stop(); }
   document.querySelectorAll('header nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = lab ? $('h1', lab.page).textContent + ' | AIgorithms' : 'AIgorithms';
+  document.title = lab ? $('h1', lab.page).textContent + ' | AIgorithmsHub' : 'AIgorithmsHub';
   if (lab) { demoRun(false); lab.open(); math(lab.page); }
   else {
     if (topic || id === 'home') { pick.topic = topic; pick.level = ''; search.value = ''; filter(); }

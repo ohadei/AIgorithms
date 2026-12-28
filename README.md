@@ -1,4 +1,4 @@
-# AIgorithms
+# AIgorithmsHub
 
 A website that teaches algorithms with step-by-step visualizations, simple explanations and formal proofs.
 

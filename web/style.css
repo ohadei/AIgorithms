@@ -20,6 +20,7 @@ header{background:var(--band);color:#fff}
 header .wrap{padding-block:8px 6px}
 header a{color:#fff;text-decoration:none;display:flex;align-items:center;min-height:44px}
 header .logo{font:700 30px Rubik,Arial,sans-serif;width:max-content}
+.ai{color:#ff7aab}
 .name{font-family:Rubik,Arial,sans-serif;font-weight:700}
 .serif-i{position:relative;display:inline-block;line-height:1;padding-inline:.13em;margin-inline:.05em}
 .serif-i::before,.serif-i::after{content:"";position:absolute;inset-inline:0;height:.125em;background:currentColor}

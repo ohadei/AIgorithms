@@ -10,7 +10,7 @@ from algorithms.core import plain_source
 ROOT = Path(__file__).parent
 OUT = ROOT / "site"
 # The site name, with a serif on the I so that it cannot be read as an l.
-NAME = '<span class="name">A<span class="serif-i">I</span>gorithms</span>'
+NAME = '<span class="name"><span class="ai">A<span class="serif-i">I</span></span>gorithmsHub</span>'
 LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
 # topic id: (title, {page id: (name, running time, one-line description, example seed, level, extra search words)})
 TOPICS = {
