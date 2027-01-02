@@ -36,11 +36,13 @@ header nav a{border-bottom:3px solid transparent}header nav a:hover,header nav a
 .hero figcaption{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:16px;min-height:52px}
 .hero figure button{flex:none}
 .list{padding-block:clamp(28px,4vw,56px)}.list section{margin-bottom:36px}.list h2{font-size:28px;margin-bottom:12px}
-.list a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 190px 110px;gap:4px 24px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.list a{display:grid;grid-template-columns:120px minmax(0,1.1fr) minmax(0,2fr) 190px 110px;gap:4px 24px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
 .list a:hover b{color:var(--hot)}.list b{font:700 22px Rubik,Arial,sans-serif;}
 .list .o{text-align:right;font-size:19px;color:var(--blue)}
 
 .list .l{color:var(--soft);font-size:16px;text-align:right}
+/* thumbnails are drawn for 560px, so their lines need to be thicker at this size */
+.thumb{display:block;width:120px;height:72px}.thumb .edge,.thumb .link,.thumb .arrow{stroke-width:6}.thumb .edge.tree,.thumb line.hot{stroke-width:11}.thumb .node{stroke-width:5}
 .find{margin-bottom:32px}.find label{display:block;font:700 28px Rubik,Arial,sans-serif;margin-bottom:10px}
 .find input{height:52px;font-size:18px;max-width:640px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -88,7 +90,7 @@ input[type=text]{height:44px;width:100%;padding:0 10px;font-size:16px;border:1px
 .katex{direction:ltr;unicode-bidi:isolate;font-size:1.08em!important}@media(min-width:721px){.read .katex{white-space:nowrap}}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding-block:4px;margin:.5em 0!important}
 .sources{font-size:16px}
-footer{background:var(--band);color:#d5def5;padding-block:24px;font-size:16px}footer p{margin:0;max-width:60em}footer a{color:#fff}
+footer{background:var(--band);color:#d5def5;padding-block:24px;font-size:16px}footer p{margin:0;max-width:60em}footer p+p{margin-top:6px}footer a{color:#fff}
 .lost{padding-block:64px 96px}.lost h1{font-size:40px}
 
 /* drawing: Python picks the classes, this file picks the colours */
@@ -106,13 +108,26 @@ svg .on-active,svg .on-done{fill:light-dark(#fff,#0a1330)}
 .cell.wall{fill:light-dark(#3a4560,#5d6b94)}.queen{fill:light-dark(#fff,#0a1330)}.link{stroke:var(--soft);stroke-width:2}
 .halo{fill:var(--panel)}.arrow{stroke:var(--hot);stroke-width:2.5;fill:none}
 
-@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+/* wide screens: the picture, its explanation and Play fit in the window together, with the input right below */
+@media(min-width:1100px){
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-block:6px}
+.lab{--around:385px}
+}
+@media(min-width:901px){
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 24px;padding-block:16px 12px}.top h1{font-size:40px}.top p{margin:4px 0 0;grid-column:1/-1}.top .facts{grid-area:1/2;margin:0}
+.lab{padding-block:14px 24px}
+.lab>.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 16px;align-items:start}
+.board{display:contents}.stage{grid-area:1/1}.code{grid-area:1/2/span 3}.controls{grid-area:2/1;margin:0}.lab .note{grid-area:3/1;margin:0}
+.stage{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}.stage>.pic,.stage>.say,.stage>.time{flex:0 0 100%}.stage .bar{flex:1 0 auto}.stage .speed{flex:1 1 200px}
+.pic svg{max-height:max(230px,calc(100svh - var(--around,430px)))}.say{margin:8px 0 0}.time{height:36px}
+}
+@media(max-width:900px){.lab>.wrap{display:flex;flex-direction:column}.board{display:contents}.stage{order:-1;margin-bottom:14px}}
 @media(max-width:720px){
 .hero .wrap,.step{grid-template-columns:minmax(0,1fr)}
-.list a{grid-template-columns:minmax(0,1fr) auto;padding:14px 0}.list a span:not(.o,.l){grid-column:1/-1;grid-row:2}.list .o{font-size:16px}.list .l{display:none}
+.list a{grid-template-columns:72px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}.thumb{width:72px;height:56px;grid-row:1/3}.list a span:not(.o,.l){grid-column:2/-1;grid-row:2}.list .o{font-size:16px}.list .l{display:none}
 .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);padding-block:3px}.chips button{flex:none}
 .top{padding-block:18px 12px}
-.lab{padding-top:10px}.lab>.wrap{padding-inline:8px;display:flex;flex-direction:column}.board{display:contents}.stage{order:-1;margin-bottom:12px}.controls,.lab .note{padding-inline:8px}
+.lab{padding-top:10px}.lab>.wrap{padding-inline:8px}.stage{margin-bottom:12px}.controls,.lab .note{padding-inline:8px}
 .controls{gap:8px 16px}.controls label{flex-basis:140px}
 .pic svg{min-width:0}
 .stage{padding:8px 2px}.stage>:not(.pic){margin-inline:8px}.time{width:calc(100% - 16px)!important}

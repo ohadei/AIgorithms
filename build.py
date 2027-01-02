@@ -19,6 +19,7 @@ ROOT = Path(__file__).parent
 # The public address, used in shared links and in the sitemap. GitHub Pages passes the real one when it publishes.
 SITE_URL = (os.environ.get("SITE_URL") or "https://ohadei.github.io/AIgorithmsHub").rstrip("/") + "/"
 REPORT_URL = "https://github.com/ohadei/AIgorithmsHub/issues/new"
+INSTAGRAM_URL = "https://www.instagram.com/aigorithms_hub/"
 # The site name, with a serif on the I so that it cannot be read as an l.
 NAME = '<span class="name"><span class="ai">A<span class="serif-i">I</span></span>gorithmsHub</span>'
 LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
@@ -99,14 +100,36 @@ def algorithm_page(page, first, link):
 </main>'''
 
 
-def home_page(demo, at, link):
+def thumbnail(steps):
+    """A small picture for the list on the home page: the busiest step with a highlight, without its text, cut to its shapes."""
+    def shapes(step):
+        return re.sub(r'<text.*?</text>|<circle[^>]*class="halo"[^>]*>|<rect[^>]*class="cell (?:off|empty)"[^>]*>', "", step["svg"])
+    drawing = max((shapes(step) for step in steps[len(steps) // 3:]),
+                  key=lambda d: ("active" in d or "hot" in d, len(d)))
+    left, top, right, bottom = [], [], [], []
+    for kind, tag in re.findall(r"<(rect|circle|line) ([^>]*)>", drawing):
+        a = {k: float(v) for k, v in re.findall(r'\b(x1|x2|y1|y2|x|y|cx|cy|r|width|height)="(-?[\d.]+)"', tag)}
+        if kind == "rect":
+            x1, y1, x2, y2 = a["x"], a["y"], a["x"] + a["width"], a["y"] + a["height"]
+        elif kind == "circle":
+            x1, y1, x2, y2 = a["cx"] - a["r"], a["cy"] - a["r"], a["cx"] + a["r"], a["cy"] + a["r"]
+        else:
+            x1, x2, y1, y2 = *sorted((a["x1"], a["x2"])), *sorted((a["y1"], a["y2"]))
+        left.append(x1), top.append(y1), right.append(x2), bottom.append(y2)
+    x, y = min(left) - 4, min(top) - 4
+    inside = drawing[drawing.index(">") + 1:]
+    return f'<svg class="thumb" viewBox="{x:g} {y:g} {max(right) + 4 - x:g} {max(bottom) + 4 - y:g}" aria-hidden="true">{inside}'
+
+
+def home_page(steps, at, link):
+    demo = steps["dijkstra"][at]
     fill = {
         "COUNT": str(len(PAGES)), "START": link("binary-search"),
         "CHIPS": '<button type="button" data-topic="" aria-pressed="true">All</button>' + "".join(
             f'<button type="button" data-topic="{t}" aria-pressed="false">{title}</button>' for t, (title, _) in TOPICS.items()),
         "LIST": "".join(f'<section data-topic="{t}"><h2>{title}</h2>' + "".join(
             f'<a href="{link(p)}" data-level="{v[4]}" data-words="{escape(" ".join((v[0], v[2], v[5], title)).lower())}">'
-            f'<b>{v[0]}</b><span>{v[2]}</span><span class="o">{v[1]}</span><span class="l">{LEVELS[v[4]]}</span></a>'
+            f'{thumbnail(steps[p])}<b>{v[0]}</b><span>{v[2]}</span><span class="o">{v[1]}</span><span class="l">{LEVELS[v[4]]}</span></a>'
             for p, v in items.items()) + "</section>" for t, (title, items) in TOPICS.items()),
         "DEMO_AT": str(at), "DEMO_SVG": demo["svg"], "DEMO_TEXT": escape(demo["text"]),
     }
@@ -126,6 +149,7 @@ def frame(body, page, title, description, root, link, report):
         "NAV": "".join(f'<a href="{link("", t)}"{" aria-current=page" if page and TOPIC_OF[page] == t else ""}>{name}</a>'
                        for t, (name, _) in TOPICS.items()),
         "ADDRESS": SITE_URL + (page + "/" if page else ""), "PICTURE": f"{SITE_URL}previews/{page or 'home'}.png",
+        "INSTAGRAM": INSTAGRAM_URL,
         "REPORT": escape(f"{REPORT_URL}?title={quote(report)}"),
     })
 
@@ -155,7 +179,7 @@ def main(out=ROOT / "site", preview=False):
             "../", linker("../"), f"Mistake in {info[0]}: "))
     about = "See how algorithms work: step-by-step visualizations you control, simple explanations and full formal proofs."
     at = 12
-    write("index.html", frame(home_page(steps["dijkstra"][at], at, linker("")), "", "AIgorithmsHub: see how algorithms work",
+    write("index.html", frame(home_page(steps, at, linker("")), "", "AIgorithmsHub: see how algorithms work",
                               about, "", linker(""), "Mistake: "))
     lost = '<main class="wrap lost"><h1>This page does not exist</h1><p>The address may have changed. All the algorithms are on the home page.</p></main>'
     # A missing page can be at any depth, so everything on it uses the full address.
