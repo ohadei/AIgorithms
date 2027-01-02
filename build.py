@@ -16,8 +16,9 @@ from algorithms import REGISTRY, run_json
 from algorithms.core import plain_source
 
 ROOT = Path(__file__).parent
-# The public address, used in shared links and in the sitemap. GitHub Pages passes the real one when it publishes.
-SITE_URL = (os.environ.get("SITE_URL") or "https://ohadei.github.io/AIgorithmsHub").rstrip("/") + "/"
+# The public address, used in shared links and in the sitemap. GitHub Pages passes the real one when it publishes,
+# at times with http, so it is always turned into https.
+SITE_URL = (os.environ.get("SITE_URL") or "https://aigorithmshub.com").rstrip("/").replace("http://", "https://") + "/"
 REPORT_URL = "https://github.com/ohadei/AIgorithmsHub/issues/new"
 INSTAGRAM_URL = "https://www.instagram.com/aigorithms_hub/"
 # The site name, with a serif on the I so that it cannot be read as an l.

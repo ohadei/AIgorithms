@@ -2,6 +2,8 @@
 
 A website that teaches algorithms with step-by-step visualizations, simple explanations and formal proofs.
 
+**https://aigorithmshub.com**
+
 - **Searching and sorting:** Binary Search, Merge Sort, Quick Sort
 - **Data structures:** Binary Heap, Binary Search Tree, AVL Tree, Hash Table, Union-Find
 - **Graphs:** BFS, Topological Sort, Dijkstra, A*, Bellman-Ford, Kruskal
