@@ -10,7 +10,6 @@ import shutil
 import sys
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
 
 from algorithms import REGISTRY, run_json
 from algorithms.core import plain_source
@@ -19,8 +18,9 @@ ROOT = Path(__file__).parent
 # The public address, used in shared links and in the sitemap. GitHub Pages passes the real one when it publishes,
 # at times with http, so it is always turned into https.
 SITE_URL = (os.environ.get("SITE_URL") or "https://aigorithmshub.com").rstrip("/").replace("http://", "https://") + "/"
-REPORT_URL = "https://github.com/ohadei/AIgorithmsHub/issues/new"
 INSTAGRAM_URL = "https://www.instagram.com/aigorithms_hub/"
+# Opens a message to the account.
+MESSAGE_URL = "https://ig.me/m/aigorithms_hub"
 # The site name, with a serif on the I so that it cannot be read as an l.
 NAME = '<span class="name"><span class="ai">A<span class="serif-i">I</span></span>gorithmsHub</span>'
 LEVELS = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}
@@ -97,6 +97,7 @@ def algorithm_page(page, first, link):
 <div class="code"><h2>The Python code</h2><pre>{code}</pre><div class="state"></div></div></div>
 </div></div>
 <article class="wrap read">{article}</article>
+<aside class="wrap feedback"><p><b>Found a bug or have an idea?</b> Tell us what to fix or improve in {title}.</p><a href="{MESSAGE_URL}">Message us on Instagram</a></aside>
 <nav class="wrap around" aria-label="More algorithms">{links}</nav>
 </main>'''
 
@@ -143,7 +144,7 @@ def replace(html, fill):
     return html
 
 
-def frame(body, page, title, description, root, link, report):
+def frame(body, page, title, description, root, link):
     """The parts that all pages share. `root` leads from this page back to the top of the site."""
     return replace((ROOT / "web" / "frame.html").read_text("utf-8"), {
         "BODY": body, "TITLE": escape(title), "DESCRIPTION": escape(description), "NAME": NAME, "ROOT": root, "HOME": link(""),
@@ -151,7 +152,7 @@ def frame(body, page, title, description, root, link, report):
                        for t, (name, _) in TOPICS.items()),
         "ADDRESS": SITE_URL + (page + "/" if page else ""), "PICTURE": f"{SITE_URL}previews/{page or 'home'}.png",
         "INSTAGRAM": INSTAGRAM_URL,
-        "REPORT": escape(f"{REPORT_URL}?title={quote(report)}"),
+        "MESSAGE": MESSAGE_URL,
     })
 
 
@@ -177,14 +178,14 @@ def main(out=ROOT / "site", preview=False):
         write(f"{page}/index.html", frame(
             body, page, f"{info[0]}: visualization, explanation and proof | AIgorithmsHub",
             f"{info[2]} Step-by-step {info[0]} visualization with Python code, a simple explanation and a formal proof.",
-            "../", linker("../"), f"Mistake in {info[0]}: "))
+            "../", linker("../")))
     about = "See how algorithms work: step-by-step visualizations you control, simple explanations and full formal proofs."
     at = 12
     write("index.html", frame(home_page(steps, at, linker("")), "", "AIgorithmsHub: see how algorithms work",
-                              about, "", linker(""), "Mistake: "))
+                              about, "", linker("")))
     lost = '<main class="wrap lost"><h1>This page does not exist</h1><p>The address may have changed. All the algorithms are on the home page.</p></main>'
     # A missing page can be at any depth, so everything on it uses the full address.
-    write("404.html", frame(lost, "", "Page not found | AIgorithmsHub", about, SITE_URL, linker(SITE_URL), "Broken link: "))
+    write("404.html", frame(lost, "", "Page not found | AIgorithmsHub", about, SITE_URL, linker(SITE_URL)))
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE_URL}{p + '/' if p else ''}</loc></url>\n" for p in ("", *PAGES)) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
